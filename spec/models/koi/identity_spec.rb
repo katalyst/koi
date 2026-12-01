@@ -117,7 +117,12 @@ RSpec.describe Koi::Identity do
     end
 
     it "rejects an HMAC assertion using the public key as its secret" do
-      assertion = JWT.encode(claims, signing_key.public_to_pem, "HS384", { kid: jwk.kid })
+      encode = ->(data) { Base64.urlsafe_encode64(data, padding: false) }
+
+      signing_input = [{ alg: "HS384", kid: jwk.kid }, claims].map { |part| encode.(part.to_json) }.join(".")
+      signature     = OpenSSL::HMAC.digest("SHA384", signing_key.public_to_pem, signing_input)
+
+      assertion = "#{signing_input}.#{encode.(signature)}"
 
       expect { authorize(assertion) }.to raise_error(JWT::IncorrectAlgorithm)
     end
