@@ -57,6 +57,10 @@ module Koi
         ::ActionView::Helpers::FormBuilder.prepend(ActionText::FormBuilder)
         ::ActionView::Helpers::Tags::ActionText.prepend(ActionText::ActionTextTag)
 
+        # Record which editor wrote each rich text, including copies
+        ActiveSupport.on_load(:action_text_rich_text) { prepend ActionText::RichText }
+        ::Katalyst::Content::DuplicatesRichText::DupRichText.prepend(ActionText::DupRichText)
+
         # Install Koi's stubs.
         # In Rails 8.2 this should be replaced by action_text.editors
         ActionText.override_action_text_defaults
