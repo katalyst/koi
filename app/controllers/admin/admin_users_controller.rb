@@ -52,7 +52,7 @@ module Admin
     end
 
     def archive
-      Admin::User.where(id: params[:id]).where.not(id: current_admin.id).each(&:archive!)
+      Admin::User.where(id: params[:id]).where.not(id: current_admin_user.id).each(&:archive!)
 
       redirect_back_or_to(admin_admin_users_path, status: :see_other)
     end
@@ -64,7 +64,7 @@ module Admin
     end
 
     def destroy
-      return redirect_back_or_to(admin_admin_users_path, status: :see_other) if admin_user == current_admin
+      return redirect_back_or_to(admin_admin_users_path, status: :see_other) if admin_user == current_admin_user
 
       if admin_user.archived?
         admin_user.destroy!

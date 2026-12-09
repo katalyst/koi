@@ -6,7 +6,7 @@ module Admin
 
     before_action :requires_session_authentication!
 
-    alias_method :admin_user, :current_admin
+    alias_method :admin_user, :current_admin_user
 
     def show
       render locals: { admin_user: }

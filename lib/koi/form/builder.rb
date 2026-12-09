@@ -8,6 +8,8 @@ module Koi
       # Generates a submit button for saving admin resources.
       # @deprecated will be removed in Koi 6.0
       def admin_save(text = "Save", name: :commit, value: :save, class: "button", **)
+        Koi.deprecator.warn("admin_save is deprecated and will be removed in Koi 6.0, use form.button instead")
+
         button(text, name:, value:, class:, **)
       end
 
@@ -15,6 +17,11 @@ module Koi
       # delete with a confirmation.
       # @deprecated will be removed in Koi 6.0
       def admin_delete(text = "Delete", url: nil, confirm: "Are you sure?", data: {}, **)
+        Koi.deprecator.warn(
+          "admin_delete is deprecated and will be removed in Koi 6.0, " \
+          "use link_to_delete in the page header actions_list instead",
+        )
+
         return unless object.persisted?
 
         link_to(text, url || @template.url_for(action: :destroy),
@@ -27,13 +34,21 @@ module Koi
       # delete with a confirmation.
       # @deprecated will be removed in Koi 6.0
       def admin_archive(text = "Archive", **)
-        admin_delete(text, **)
+        Koi.deprecator.warn(
+          "admin_archive is deprecated and will be removed in Koi 6.0, " \
+          "use link_to_archive_or_delete in the page header actions_list instead",
+        )
+
+        # silence admin_delete's warning so apps see one warning per use
+        Koi.deprecator.silence { admin_delete(text, **) }
       end
 
       # Generates a discard changes link formatted as a text button that navigates
       # the user back to the previous page.
       # @deprecated will be removed in Koi 6.0
       def admin_discard(text = "Discard", url: :back, **)
+        Koi.deprecator.warn("admin_discard is deprecated and will be removed in Koi 6.0, use link_to instead")
+
         link_to(text, url, class: "button", data: { text_button: "" }, **)
       end
 

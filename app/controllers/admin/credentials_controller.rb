@@ -51,7 +51,7 @@ module Admin
     end
 
     def set_admin_user
-      @admin_user = current_admin
+      @admin_user = current_admin_user
     end
 
     def set_credential
@@ -60,7 +60,7 @@ module Admin
     end
 
     def check_authorization!
-      head(:forbidden) unless admin_user == current_admin
+      head(:forbidden) unless admin_user == current_admin_user
     end
   end
 end

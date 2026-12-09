@@ -9,7 +9,7 @@
   <h1>Edit admin user</h1>
 
   <%= actions_list do %>
-    <% unless admin_user == current_admin %>
+    <% unless admin_user == current_admin_user %>
       <li><%= link_to_archive_or_delete(admin_user) %></li>
     <% end %>
   <% end %>

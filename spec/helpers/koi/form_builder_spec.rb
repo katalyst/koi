@@ -45,4 +45,25 @@ RSpec.describe Koi::FormBuilder do
       end
     end
   end
+
+  describe "deprecated admin helpers" do
+    subject(:builder) { described_class.new(:banner, create(:banner), helper, {}) }
+
+    before do
+      allow(helper).to receive(:url_for).and_return("/admin/banners/1")
+    end
+
+    {
+      admin_save:    "form.button",
+      admin_delete:  "link_to_delete",
+      admin_archive: "link_to_archive_or_delete",
+      admin_discard: "link_to",
+    }.each do |method, replacement|
+      it "warns once that ##{method} is deprecated" do
+        messages = koi_deprecations { builder.public_send(method) }
+
+        expect(messages).to contain_exactly(a_string_including(method.to_s, replacement, "Koi 6.0"))
+      end
+    end
+  end
 end

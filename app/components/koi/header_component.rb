@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module Koi
+  # @deprecated use content_for(:header) with breadcrumb_list and actions_list
+  #   from Koi::HeaderHelper instead, will be removed in Koi 6.0
   class HeaderComponent < ViewComponent::Base
     include HeaderHelper
 
@@ -9,6 +11,11 @@ module Koi
 
     def initialize(title:)
       super()
+
+      Koi.deprecator.warn(
+        "Koi::HeaderComponent is deprecated and will be removed in Koi 6.0, " \
+        "use content_for(:header) with breadcrumb_list and actions_list instead",
+      )
 
       @title = title
     end

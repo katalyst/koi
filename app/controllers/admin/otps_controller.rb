@@ -2,7 +2,7 @@
 
 module Admin
   class OtpsController < ApplicationController
-    alias_method :admin_user, :current_admin
+    alias_method :admin_user, :current_admin_user
 
     before_action :requires_session_authentication!
 

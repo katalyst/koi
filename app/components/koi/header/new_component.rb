@@ -2,6 +2,8 @@
 
 module Koi
   module Header
+    # @deprecated use content_for(:header) with breadcrumb_list and actions_list
+    #   from Koi::HeaderHelper instead, will be removed in Koi 6.0
     class NewComponent < ViewComponent::Base
       attr_reader :model
 
@@ -10,10 +12,16 @@ module Koi
       def initialize(model:, title: nil)
         super()
 
+        Koi.deprecator.warn(
+          "Koi::Header::NewComponent is deprecated and will be removed in Koi 6.0, " \
+          "use content_for(:header) with breadcrumb_list and actions_list instead",
+        )
+
         @model  = model
         @title  = title
 
-        @header = HeaderComponent.new(title: self.title)
+        # silence the nested header's warning so apps see one warning per use
+        @header = Koi.deprecator.silence { HeaderComponent.new(title: self.title) }
       end
 
       def call

@@ -9,7 +9,7 @@ module Koi
         helper_method :admin_signed_in?
         helper_method :current_admin_user
 
-        # @deprecated use current admin user instead
+        # @deprecated use current_admin_user instead, will be removed in Koi 6.0
         helper_method :current_admin
       end
 
@@ -25,8 +25,15 @@ module Koi
         Koi::Current.admin_user
       end
 
-      # @deprecated Use current_admin_user instead
-      alias_method :current_admin, :current_admin_user
+      # @deprecated Use current_admin_user instead, will be removed in Koi 6.0
+      def current_admin
+        Koi.deprecator.warn(
+          "current_admin is deprecated and will be removed in Koi 6.0, " \
+          "use current_admin_user instead",
+        )
+
+        current_admin_user
+      end
 
       def requires_session_authentication!
         head(:forbidden) unless resume_admin_session
@@ -58,7 +65,13 @@ module Koi
                   resume_admin_session&.admin
                 end
 
-                alias_method :current_admin, :current_admin_user
+                def current_admin
+                  Koi.deprecator.warn(
+                    "current_admin is deprecated and will be removed in Koi 6.0, use current_admin_user instead",
+                  )
+
+                  current_admin_user
+                end
 
                 def resume_admin_session
                   Koi::Current.session ||= admin_user.sessions.new if respond_to?(:admin_user)
