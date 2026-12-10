@@ -8,15 +8,7 @@ module Koi
       include HasAdminUsers
       include HasAttachments
       include Katalyst::Tables::Backend
-
-      if (pagy    = "Pagy::Method".safe_constantize)
-        include pagy
-      elsif (pagy = "Pagy::Backend".safe_constantize)
-        # @deprecated Pagy <43
-        include pagy
-
-        helper "::Pagy::Frontend".safe_constantize
-      end
+      include ::Pagy::Method
 
       default_form_builder "Koi::FormBuilder"
       default_table_component "Koi::TableComponent"
@@ -33,7 +25,6 @@ module Koi
       helper FormHelper
       helper HeaderHelper
       helper ModalHelper
-      helper Pagy::Frontend
 
       layout -> { turbo_frame_request? ? "koi/frame" : "koi/application" }
 

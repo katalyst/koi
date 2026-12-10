@@ -31,6 +31,12 @@ RSpec.describe "index/pagination" do
 
       expect(page).to have_css("td", text: announcements.last.title)
     end
+
+    it "attaches the pagy-nav controller for keyboard shortcuts" do
+      visit "/admin/announcements"
+
+      expect(page).to have_css("nav[data-controller='pagy-nav']")
+    end
   end
 
   context "when a new filter is applied" do
