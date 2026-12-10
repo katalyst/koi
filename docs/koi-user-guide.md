@@ -125,7 +125,6 @@ Koi wraps multiple authentication flows (password, OTP, passkeys, magic links) a
 
 - Use `content_for :header` in your views to inject headings, breadcrumbs, and action links as shown in `app/views/admin/admin_users/index.html.erb` and `show.html.erb`.
 - `Koi::HeaderHelper#breadcrumb_list` and `#actions_list` render accessible navigation strips (`app/helpers/koi/header_helper.rb`). They accept arbitrary list content.
-- `Koi::HeaderComponent` wraps the same functionality in a ViewComponent when you prefer a component-based API (`app/components/koi/header_component.rb`).
 
 ### Navigation Modal
 
