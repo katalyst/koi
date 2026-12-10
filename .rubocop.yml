@@ -13,6 +13,7 @@ AllCops:
     - spec/dummy/config/**/*
     - spec/dummy/db/**/*
     - spec/dummy/tmp/**/*
+    - spec/fixtures/schema/**/*
   TargetRubyVersion: 4.0
 
 Rails/RakeEnvironment:

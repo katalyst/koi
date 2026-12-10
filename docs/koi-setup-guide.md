@@ -169,7 +169,7 @@ The command should report versions without raising load errors.
 Run the engine installers and generators from your app root:
 
 ```sh
-bin/rails katalyst_koi:install:migrations
+bin/rails koi:install:migrations
 bin/rails db:migrate
 bin/rails g koi:admin_route
 ```
