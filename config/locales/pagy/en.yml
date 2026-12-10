@@ -5,10 +5,8 @@ en:
       nav:
         one: "Pagination"
         other: "Pagination"
-      prev: "Previous page"
-      previous: "Previous page" # @deprecated
+      previous: "Previous page"
       next: "Next page"
-    prev: "←&nbsp;&nbsp;Previous" # @deprecated
     previous: "←&nbsp;&nbsp;Previous"
     next: "Next&nbsp;&nbsp;→"
     gap: "&hellip;"
