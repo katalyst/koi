@@ -15,20 +15,9 @@ RSpec.describe Koi::Controller::HasAdminUsers do
     Koi::Current.reset
   end
 
-  describe "#current_admin" do
-    it "returns the current admin user" do
-      expect(Koi.deprecator.silence { controller.current_admin }).to eq(admin)
-    end
-
-    it "warns that it is deprecated" do
-      expect(koi_deprecations { controller.current_admin })
-        .to contain_exactly(a_string_including("current_admin", "current_admin_user", "Koi 6.0"))
-    end
-  end
-
   describe "#current_admin_user" do
-    it "does not warn" do
-      expect(koi_deprecations { controller.current_admin_user }).to be_empty
+    it "returns the current admin user" do
+      expect(controller.current_admin_user).to eq(admin)
     end
   end
 end
