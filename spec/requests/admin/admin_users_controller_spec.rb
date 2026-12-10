@@ -98,10 +98,6 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it "does not use deprecated Koi APIs when viewing the current admin" do
-      expect(koi_deprecations { get admin_admin_user_path(session_for) }).to be_empty
-    end
-
     it_behaves_like "with bearer token authentication" do
       it "fails with an authentication error" do
         get(admin_admin_user_path(admin_user), headers:)

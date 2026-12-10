@@ -97,32 +97,21 @@ RSpec.describe "admin authentication" do
     end
   end
 
+  # Only "/admin" and paths under it are admin paths, not every path that shares its prefix
   describe "GET /administrator" do
     subject { action && response }
 
     let(:action) { get "/administrator" }
 
-    around { |example| Koi.deprecator.silence { example.run } }
-
-    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
-
-    it "warns that the path will not be authenticated in Koi 6" do
-      allow(Koi.deprecator).to receive(:warn)
-
-      action
-
-      expect(Koi.deprecator).to have_received(:warn).with(a_string_including('"/administrator"', "Koi 6.0"))
-    end
+    it { is_expected.to have_http_status(:not_found) }
   end
 
   describe "GET /admin" do
-    it "does not warn" do
-      allow(Koi.deprecator).to receive(:warn)
+    subject { action && response }
 
-      get "/admin"
+    let(:action) { get "/admin" }
 
-      expect(Koi.deprecator).not_to have_received(:warn)
-    end
+    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
   end
 
   describe "GET /admin/guess" do
