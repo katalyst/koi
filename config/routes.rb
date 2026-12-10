@@ -62,9 +62,6 @@ Rails.application.routes.draw do
   scope :admin do
     mount Katalyst::Content::Engine, at: "content"
     mount Katalyst::Navigation::Engine, at: "navigation"
-
-    # @deprecated use /admin/feature_flags instead, remove in 6.0
-    mount Flipper::UI.app(Flipper) => "flipper" if Object.const_defined?("Flipper::UI")
   end
 
   resources :well_knowns, path: ".well-known", param: :name, only: %i[show], name: /.+/

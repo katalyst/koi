@@ -85,7 +85,7 @@ end
 
 - `Koi::Menu.priority` – always shown first. Defaults include “View website” and “Dashboard”.
 - `Koi::Menu.modules` – the main listing for your admin modules. Generators update this automatically.
-- `Koi::Menu.advanced` – extra utilities such as Admin Users, URL Rewrites, `.well-known` documents, Sidekiq, Flipper, and the “Clear cache” button.
+- `Koi::Menu.advanced` – extra utilities such as Admin Users, URL Rewrites, `.well-known` documents, and the “Clear cache” button.
 - `Koi::Menu.quick_links` – used on the dashboard to highlight shortcuts.
 
 Each hash key becomes a heading and each value is either a path or a nested hash for grouped links. Update the initializer to curate links:
