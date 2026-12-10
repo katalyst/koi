@@ -48,20 +48,11 @@ module Koi
         ActionDispatch::Journey::Router::Utils.normalize_path(path)
       end
 
+      # "/admin" and paths under it, e.g. "/admin/dashboard", but not "/administrator".
       def admin_path?(path)
         path = normalize_path(path)
 
-        return false unless path.starts_with?("/admin")
-
-        unless path == "/admin" || path.starts_with?("/admin/")
-          Koi.deprecator.warn(
-            "#{path.inspect} is authenticated as an admin path because it starts with \"/admin\". " \
-            "Koi 6.0 will only authenticate \"/admin\" and paths under \"/admin/\". " \
-            "Move the route under \"/admin/\" to keep it protected.",
-          )
-        end
-
-        true
+        path == "/admin" || path.starts_with?("/admin/")
       end
 
       # The session resource and its nested routes, e.g. "/admin/session", "/admin/session/new".

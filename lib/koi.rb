@@ -11,7 +11,7 @@ module Koi
     end
 
     def deprecator
-      @deprecator ||= ActiveSupport::Deprecation.new("6.0", "Koi")
+      @deprecator ||= ActiveSupport::Deprecation.new("7.0", "Koi")
     end
 
     def action_text_editor
