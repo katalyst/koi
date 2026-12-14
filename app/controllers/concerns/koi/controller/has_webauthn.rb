@@ -47,17 +47,15 @@ module Koi
       end
 
       def webauthn_authenticate!(response)
-        return if response.blank?
+        challenge = session.delete(:authentication_challenge)
 
-        credential = JSON.parse(response)
-        return false unless credential.is_a?(Hash)
-
-        webauthn_credential, stored_credential = webauthn_relying_party.verify_authentication(
-          credential,
-          session.delete(:authentication_challenge),
-        ) do |credential|
-          Admin::Credential.find_by!(external_id: credential.id)
+        webauthn_credential, stored_credential = verify_webauthn_claim(response) do |claim|
+          webauthn_relying_party.verify_authentication(claim, challenge) do |credential|
+            Admin::Credential.find_by!(external_id: credential.id.to_s)
+          end
         end
+
+        return unless webauthn_credential && stored_credential
 
         stored_credential.update(
           sign_count: webauthn_credential.sign_count,
@@ -65,17 +63,16 @@ module Koi
         )
 
         stored_credential.admin
-      rescue ActiveRecord::RecordNotFound, WebAuthn::VerificationError, JSON::ParserError
-        false
       end
 
       def webauthn_register!(response)
-        return if response.blank?
+        challenge = session.delete(:registration_challenge)
 
-        webauthn_credential = webauthn_relying_party.verify_registration(
-          JSON.parse(response),
-          session.delete(:registration_challenge),
-        )
+        webauthn_credential = verify_webauthn_claim(response) do |claim|
+          webauthn_relying_party.verify_registration(claim, challenge)
+        end
+
+        return unless webauthn_credential
 
         Koi::Current
           .admin_user
@@ -91,6 +88,23 @@ module Koi
       def webauthn_nickname
         user_agent = UserAgent.parse(request.user_agent)
         "#{user_agent.browser} (#{user_agent.platform})"
+      end
+
+      private
+
+      # Parse and verify a WebAuthn response.
+      # Catches and logs errors that the gem and its dependencies throw on bad input.
+      #
+      # See https://github.com/cedarcode/webauthn-ruby/issues/497 for context on why this is necessary.
+      def verify_webauthn_claim(response)
+        yield JSON.parse(response.to_s)
+      rescue ActiveRecord::RecordNotFound
+        false # missing credentials
+      rescue ActiveRecord::ActiveRecordError
+        raise # unexpected database error
+      rescue StandardError => e
+        Rails.logger.warn "Invalid webauthn claim (#{e.class}: #{e.message})"
+        false
       end
     end
   end
