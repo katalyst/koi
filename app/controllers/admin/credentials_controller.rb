@@ -21,12 +21,14 @@ module Admin
     end
 
     def create
-      webauthn_register!(credential_params[:response])
+      if webauthn_register!(credential_params[:response])
+        return redirect_to(admin_root_path, status: :see_other) if %r{/credentials/new$}.match?(request.referer)
 
-      if %r{/credentials/new$}.match?(request.referer)
-        redirect_to(admin_root_path, status: :see_other)
-      else
         redirect_back_or_to(admin_profile_path, status: :see_other)
+      else
+        respond_to do |format|
+          format.html { render(:new, status: :unprocessable_content, locals: { admin_user: }) }
+        end
       end
     end
 

@@ -66,7 +66,7 @@ RSpec.describe Admin::CredentialsController do
 
       response = client.create(challenge: session[:registration_challenge]).to_json
 
-      post admin_profile_credentials_path(admin),
+      post admin_profile_credentials_path,
            params: { admin_credential: { response: } },
            as:     :turbo_stream
     end
@@ -79,9 +79,35 @@ RSpec.describe Admin::CredentialsController do
       expect { action }.to(change { admin.credentials.reload.count }.by(1))
     end
 
+    def register(response)
+      post admin_profile_credentials_path,
+           params: { admin_credential: { response: response.to_json } },
+           as:     :turbo_stream
+    end
+
+    it "rejects a request without a response" do
+      get new_admin_profile_credential_path
+      post admin_profile_credentials_path, params: { admin_credential: { nickname: "My key" } }, as: :turbo_stream
+      expect(response).to have_http_status(:unprocessable_content).and(have_rendered("new"))
+    end
+
+    it "rejects an incomplete response" do
+      get new_admin_profile_credential_path
+      register({ id: 123 })
+      expect(response).to have_http_status(:unprocessable_content).and(have_rendered("new"))
+    end
+
+    it "rejects a response signed for a previous challenge" do
+      get new_admin_profile_credential_path
+      stale = client.create(challenge: session[:registration_challenge])
+      get new_admin_profile_credential_path # issues a fresh challenge
+      register(stale)
+      expect(response).to have_http_status(:unprocessable_content).and(have_rendered("new"))
+    end
+
     it_behaves_like "with bearer token authentication" do
       it "fails with an authentication error" do
-        post admin_profile_credentials_path(admin),
+        post admin_profile_credentials_path,
              headers: { **headers, "ACCEPT" => "text/vnd.turbo-stream.html" },
              params:  { admin_credential: { response: "{}" } },
              as:      :turbo_stream
