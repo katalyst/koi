@@ -11,7 +11,7 @@ module Admin
         if (@admin_user = Admin::User.find_by_token_for(:password_reset, params[:token]))
           render locals: { admin_user:, token: params[:token] }
         else
-          redirect_to(new_admin_session_path, status: :see_other, notice: I18n.t("koi.auth.token_invalid"))
+          redirect_to(new_admin_session_path, status: :see_other, alert: I18n.t("koi.auth.token_invalid"))
         end
       end
 
@@ -25,7 +25,7 @@ module Admin
             redirect_to(new_admin_profile_credential_path, status: :see_other)
           end
         else
-          redirect_to(new_admin_session_path, status: :see_other, notice: I18n.t("koi.auth.token_invalid"))
+          redirect_to(new_admin_session_path, status: :see_other, alert: I18n.t("koi.auth.token_invalid"))
         end
       end
     end

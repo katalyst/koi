@@ -9,7 +9,7 @@ module Koi
           visit new_admin_session_path
         end
 
-        create_admin_credential_for_browser(admin)
+        create_admin_credential(admin:)
 
         click_button "Sign in with a passkey"
 
@@ -27,7 +27,7 @@ module Koi
 
       # Gives the browser a passkey for admin, ready for "Sign in with a passkey"
       # @param [Admin::User] admin
-      def create_admin_credential_for_browser(admin)
+      def create_admin_credential(admin: create(:admin), nickname: "Passkey for #{self.class.description}")
         private_key   = OpenSSL::PKey::EC.generate("prime256v1")
         public_key    = COSE::Key::EC2.from_pkey(private_key).tap { |key| key.alg = -7 } # ES256
         credential_id = SecureRandom.random_bytes(16)
@@ -36,7 +36,7 @@ module Koi
 
         admin.credentials.create!(
           external_id: Base64.urlsafe_encode64(credential_id, padding: false),
-          nickname:    "Virtual authenticator",
+          nickname:,
           public_key:  Base64.urlsafe_encode64(public_key.serialize, padding: false),
           sign_count:  0,
         )

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "rails_helper"
-require "webauthn/fake_client"
 
 RSpec.describe Admin::CredentialsController do
   subject { action && response }

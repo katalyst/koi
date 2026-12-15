@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "rails_helper"
-require "webauthn/fake_client"
 
 # Responses from the browser are passed straight to the webauthn gem, which raises all sorts of errors on bad
 # input. The contract: a well-formed response authenticates or registers; anything else returns a falsey value

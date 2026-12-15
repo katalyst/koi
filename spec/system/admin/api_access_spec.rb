@@ -24,7 +24,7 @@ RSpec.describe "admin/api access" do
 
     visit admin_device_authorization_path(user_code)
 
-    create_admin_credential_for_browser(admin)
+    create_admin_credential(admin:)
     click_button "Sign in with a passkey"
 
     expect(page).to have_text("API access request")

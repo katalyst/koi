@@ -24,7 +24,7 @@ RSpec.describe Admin::Sessions::TokensController do
 
       it "shows a flash message" do
         action
-        expect(flash[:notice]).to include("Token invalid or consumed already")
+        expect(flash[:alert]).to include("Token invalid or consumed already")
       end
     end
 
@@ -35,7 +35,7 @@ RSpec.describe Admin::Sessions::TokensController do
 
       it "shows a flash message" do
         action
-        expect(flash[:notice]).to include("Token invalid or consumed already")
+        expect(flash[:alert]).to include("Token invalid or consumed already")
       end
     end
   end
@@ -67,7 +67,7 @@ RSpec.describe Admin::Sessions::TokensController do
 
       it "shows a flash message" do
         action
-        expect(flash[:notice]).to include("Token invalid or consumed already")
+        expect(flash[:alert]).to include("Token invalid or consumed already")
       end
     end
 
@@ -78,7 +78,7 @@ RSpec.describe Admin::Sessions::TokensController do
 
       it "shows a flash message" do
         action
-        expect(flash[:notice]).to include("Token invalid or consumed already")
+        expect(flash[:alert]).to include("Token invalid or consumed already")
       end
     end
   end
