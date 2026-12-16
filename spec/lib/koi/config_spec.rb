@@ -37,6 +37,15 @@ RSpec.describe Koi::Config do
       end
     end
 
+    context "when config/koi.yml has no section for this environment" do
+      it "leaves the config at its defaults and does not raise", :aggregate_failures do
+        File.write(path, "development:\n  admin_name: Development Admin\n")
+
+        expect { config.load(Rails.application) }.not_to raise_error
+        expect(config.admin_name).to eq("Koi")
+      end
+    end
+
     context "when config/koi.yml names an unknown setting" do
       it "raises rather than silently dropping it" do
         File.write(path, "test:\n  nonsense: true\n")

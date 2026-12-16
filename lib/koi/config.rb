@@ -42,7 +42,7 @@ module Koi
 
     # Load config/koi.yml, if present
     def load(app)
-      app.config_for(:koi).each do |attribute, value|
+      app.config_for(:koi)&.each do |attribute, value|
         public_send("#{attribute}=", value)
       end
 
