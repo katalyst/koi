@@ -10,7 +10,7 @@ RSpec.describe Admin::DeviceAuthorizationsController do
 
     let(:device_authorization) { create(:admin_device_authorization) }
 
-    include_context "with admin session"
+    before { sign_in_admin(admin) }
 
     it_behaves_like "requires admin"
 
@@ -26,7 +26,7 @@ RSpec.describe Admin::DeviceAuthorizationsController do
       expect(response.parsed_body).to have_button(text: "Approve")
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_device_authorization_path(device_authorization.user_code), headers:)
 
@@ -115,7 +115,7 @@ RSpec.describe Admin::DeviceAuthorizationsController do
 
     let(:device_authorization) { create(:admin_device_authorization) }
 
-    include_context "with admin session"
+    before { sign_in_admin(admin) }
 
     it_behaves_like "requires admin"
 
@@ -135,7 +135,7 @@ RSpec.describe Admin::DeviceAuthorizationsController do
       expect(response).to redirect_to(admin_device_authorization_path(device_authorization.user_code))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         patch(admin_device_authorization_path(device_authorization.user_code),
               params: { decision: "approve" }, headers:)
@@ -151,14 +151,7 @@ RSpec.describe Admin::DeviceAuthorizationsController do
       end
     end
 
-    context "with a role bearer token" do
-      let(:role_authorization) { create(:admin_device_authorization, :admin_role) }
-      let(:headers) { { "Authorization" => "Bearer #{role_authorization.generate_token_for(:api_access)}" } }
-
-      def create_admin_session(_)
-        nil # no-op, skip session creation
-      end
-
+    it_behaves_like "with role bearer token" do
       it "fails with an authentication error" do
         patch(admin_device_authorization_path(device_authorization.user_code),
               params: { decision: "approve" }, headers:)

@@ -6,7 +6,7 @@ RSpec.describe Admin::WellKnownsController do
   let(:admin) { create(:admin) }
   let(:well_known) { create(:well_known) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/well_knowns" do
     let(:action) { get admin_well_knowns_path }

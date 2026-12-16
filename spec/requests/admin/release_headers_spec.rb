@@ -16,13 +16,11 @@ RSpec.describe "admin release headers" do
     )
   end
 
-  context "with an HTML request" do
-    include_context "with admin session"
+  it "does not add release headers to HTML responses" do
+    sign_in_admin
 
-    it "does not add release headers" do
-      get "/admin/dashboard"
+    get "/admin/dashboard"
 
-      expect(response.headers["X-Application-Version"]).to be_nil
-    end
+    expect(response.headers["X-Application-Version"]).to be_nil
   end
 end

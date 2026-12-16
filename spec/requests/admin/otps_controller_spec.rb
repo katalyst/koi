@@ -7,7 +7,7 @@ RSpec.describe Admin::OtpsController do
 
   let(:admin) { create(:admin_user, otp_secret: nil) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/profile/otp/new" do
     let(:action) { get new_admin_profile_otp_path, as: :turbo_stream }
@@ -19,7 +19,7 @@ RSpec.describe Admin::OtpsController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(new_admin_profile_otp_path, headers:, as: :turbo_stream)
 
@@ -48,7 +48,7 @@ RSpec.describe Admin::OtpsController do
       expect { action }.to(change { admin.reload.otp_secret })
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         admin.otp_secret = ROTP::Base32.random
 
@@ -103,7 +103,7 @@ RSpec.describe Admin::OtpsController do
       expect { action }.to(change { admin.reload.otp_secret }.to(nil))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         delete(admin_profile_otp_path, headers:, as: :turbo_stream)
 

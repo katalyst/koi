@@ -9,7 +9,7 @@ RSpec.describe Admin::AdminUsers::TokensController do
     let(:action) { post admin_admin_user_tokens_path(admin), as: :turbo_stream }
     let(:admin) { create(:admin) }
 
-    include_context "with admin session"
+    before { sign_in_admin(admin) }
 
     it_behaves_like "requires admin"
 
@@ -20,7 +20,7 @@ RSpec.describe Admin::AdminUsers::TokensController do
       expect(response.body).to have_css("turbo-stream[action=replace][target='invite']")
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         post(admin_admin_user_tokens_path(admin), headers:, as: :turbo_stream)
 
@@ -28,14 +28,7 @@ RSpec.describe Admin::AdminUsers::TokensController do
       end
     end
 
-    context "with a role bearer token" do
-      let(:device_authorization) { create(:admin_device_authorization, :admin_role) }
-      let(:headers) { { "Authorization" => "Bearer #{device_authorization.generate_token_for(:api_access)}" } }
-
-      def create_admin_session(_)
-        nil # no-op, skip session creation
-      end
-
+    it_behaves_like "with role bearer token" do
       it "fails with an authentication error" do
         post(admin_admin_user_tokens_path(admin), headers:, as: :turbo_stream)
 

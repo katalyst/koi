@@ -179,7 +179,7 @@ RSpec.describe Admin::SessionsController do
       delete admin_session_path, as: :turbo_stream
     end
 
-    include_context "with admin session"
+    before { sign_in_admin(admin) }
 
     it "renders successfully" do
       action
@@ -202,15 +202,10 @@ RSpec.describe Admin::SessionsController do
       expect { action }.to change { admin.reload.last_sign_out_at }.from(nil).to be_present
     end
 
-    context "when there is no admin session" do
-      def create_admin_session(_)
-        nil # no-op, skip session creation
-      end
-
-      it "returns authentication error" do
-        action
-        expect(response).to have_http_status(:forbidden)
-      end
+    it "returns an authentication error when there is no session to delete" do
+      sign_out_admin
+      action
+      expect(response).to have_http_status(:forbidden)
     end
   end
 end

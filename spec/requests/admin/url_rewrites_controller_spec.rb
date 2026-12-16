@@ -6,7 +6,7 @@ RSpec.describe Admin::UrlRewritesController do
   let(:admin) { create(:admin) }
   let(:url_rewrite) { create(:url_rewrite) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/url_rewrites" do
     let(:action) { get admin_url_rewrites_path }

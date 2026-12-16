@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Admin::ProfilesController do
   let(:admin) { create(:admin_user) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/profile" do
     let(:action) { get admin_profile_path }
@@ -17,7 +17,7 @@ RSpec.describe Admin::ProfilesController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_profile_path, headers:)
 
@@ -36,7 +36,7 @@ RSpec.describe Admin::ProfilesController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(edit_admin_profile_path, headers:)
 
@@ -56,7 +56,7 @@ RSpec.describe Admin::ProfilesController do
       expect(response).to redirect_to(admin_profile_path)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         patch(admin_profile_path, headers:, params: { admin_user: admin_params })
 

@@ -47,6 +47,59 @@ bin/rails routes | grep -E ' /admin[^/(]'
 
 Move any matches under `/admin/`.
 
+### Test setup
+
+Koi now ships its RSpec helpers, so apps no longer copy them from koi-template. Require them in `spec/rails_helper.rb`,
+after `rspec/rails`:
+
+```ruby
+require "koi/rspec"
+```
+
+This provides:
+
+- `sign_in_admin(admin = create(:admin))` and `sign_out_admin` in request specs (signed session cookie) and system
+  specs (passkey sign-in through the browser).
+- `admin_bearer_token_headers(admin = create(:admin))` in request specs.
+- The `"requires admin"` shared examples, which expect the group to define `action`.
+- The admin view spec setup (Koi's form builder and table components) for specs under `spec/views/admin`.
+
+Delete the copies from koi-template, which `koi/rspec` replaces. Support files load after `rails_helper`'s requires, so
+copies left in place override Koi's definitions:
+
+- `spec/support/requests/admin_examples.rb`
+- `spec/support/views/admin_helpers.rb`
+
+Update specs that used the koi-template helpers:
+
+- `include_context "with admin session"` still works but is deprecated. Replace it with `before { sign_in_admin }`, or
+  `before { sign_in_admin(admin) }` when the spec defines `admin`.
+- `session_for` and `create_admin_session` are removed. Pass the admin to `sign_in_admin` instead, and replace
+  `def create_admin_session(_) = nil` overrides with `before { sign_out_admin }`.
+- The `"with bearer token authentication"` shared context is removed. Use
+  `let(:headers) { admin_bearer_token_headers(admin) }` with `before { sign_out_admin }`, because requests fall back to
+  the session cookie when one is present.
+
+Find specs that need changes with:
+
+```sh
+grep -rnE 'session_for|create_admin_session|with bearer token authentication|with admin session' spec
+```
+
+Passkey sign-in in system specs needs a hostname, because WebAuthn rejects IP addresses such as Capybara's default
+`127.0.0.1`. Set the app host in your Capybara configuration, and visit paths rather than `_url` helpers, which point at
+`www.example.com`:
+
+```ruby
+Capybara.app_host = "http://localhost"
+```
+
+### Passkey registration
+
+Koi now requires new passkeys to be discoverable (`resident_key: "required"`), because "Sign in with a passkey" does not
+ask for an email address. Platform authenticators and password managers already create discoverable passkeys. Security
+keys that can't store a passkey now fail to register, instead of registering a passkey that can't be used to sign in.
+
 ## Removed features
 
 ### Pagination
@@ -58,4 +111,5 @@ included the module for keyboard page shortcuts can drop it.
 
 - No references to removed features.
 - No routes match `/admin` outside `/admin/`.
+- `spec/rails_helper.rb` requires `koi/rspec`, and the koi-template admin spec support files are deleted.
 - Full suite passes on Koi 6.

@@ -14,7 +14,7 @@ RSpec.describe Admin::RecurringTasksController do
   end
   let(:recurring_task) { RecurringTask.new(task) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/recurring_tasks" do
     let(:action) { get admin_recurring_tasks_path }

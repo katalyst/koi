@@ -3,7 +3,7 @@
 module Koi
   module Test
     module RequestHelpers
-      # Signs in by setting the signed cookie Koi sets on login.
+      # Sign in by setting the signed cookie Koi sets on login.
       def sign_in_admin(admin = create(:admin_user))
         jar                           = ActionDispatch::TestRequest.create.cookie_jar
         jar.signed[:admin_session_id] = admin.sessions.create!.id
@@ -11,6 +11,7 @@ module Koi
         admin
       end
 
+      # Sign out by removing the admin's session cookie
       def sign_out_admin
         cookies.delete("admin_session_id")
       end

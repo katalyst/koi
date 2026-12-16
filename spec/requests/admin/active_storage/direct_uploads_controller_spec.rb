@@ -23,7 +23,7 @@ RSpec.describe Admin::ActiveStorage::DirectUploadsController do
   it { expect { action }.not_to change(ActiveStorage::Blob, :count) }
 
   context "with an admin session" do
-    include_context "with admin session"
+    before { sign_in_admin }
 
     it { is_expected.to be_successful }
     it { expect { action }.to change(ActiveStorage::Blob, :count).by(1) }

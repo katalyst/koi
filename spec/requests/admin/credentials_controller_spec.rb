@@ -12,9 +12,8 @@ RSpec.describe Admin::CredentialsController do
 
   before do
     WebAuthn.configuration.allowed_origins = [origin]
+    sign_in_admin(admin)
   end
-
-  include_context "with admin session"
 
   describe "GET /admin/credentials/:id" do
     let(:action) do
@@ -30,7 +29,7 @@ RSpec.describe Admin::CredentialsController do
 
     it { is_expected.to have_http_status(:ok).and(render_template(:show)) }
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_credential_path(credential), headers:, params: { admin_credential: credential_params })
 
@@ -49,7 +48,7 @@ RSpec.describe Admin::CredentialsController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(new_admin_profile_credential_path, headers:, as: :turbo_stream)
 
@@ -105,7 +104,7 @@ RSpec.describe Admin::CredentialsController do
       expect(response).to have_http_status(:unprocessable_content).and(have_rendered("new"))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         post admin_profile_credentials_path,
              headers: { **headers, "ACCEPT" => "text/vnd.turbo-stream.html" },
@@ -135,7 +134,7 @@ RSpec.describe Admin::CredentialsController do
       expect { action }.to change { credential.reload.nickname }.to("updated")
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         patch(admin_credential_path(credential), headers:, params: { admin_credential: credential_params })
 
@@ -167,7 +166,7 @@ RSpec.describe Admin::CredentialsController do
       expect { action }.to(change { admin.credentials.reload.count }.by(-1))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         delete(admin_credential_path(credential), headers:, as: :turbo_stream)
 

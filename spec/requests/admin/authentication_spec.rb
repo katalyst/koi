@@ -4,121 +4,130 @@ require "rails_helper"
 
 RSpec.describe "admin authentication" do
   describe "GET /admin/dashboard" do
-    subject { action && response }
+    def action = get "/admin/dashboard"
 
-    let(:action) { get "/admin/dashboard" }
-
-    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
-
-    context "with a valid admin session" do
-      include_context "with admin session"
-
-      it { is_expected.to have_http_status(:success) }
+    it "renders dashboard when signed in" do
+      sign_in_admin
+      action
+      expect(response).to have_http_status(:ok).and(render_template("admin/dashboards/show"))
     end
 
-    context "with a valid bearer token" do
+    it "redirects anonymous users to sign in" do
+      action
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
+    end
+
+    it "redirects expired sessions to sign in" do
+      admin = create(:admin_user)
+      sign_in_admin(admin)
+      admin.sessions.destroy_all
+
+      action
+
+      aggregate_failures do
+        expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
+        expect(cookies[:admin_session_id]).to be_blank
+      end
+    end
+
+    context "with a bearer token" do
       let(:device_authorization) { create(:admin_device_authorization, :approved) }
-      let(:action) do
-        get "/admin/dashboard",
-            headers: { "Authorization" => "Bearer #{device_authorization.generate_token_for(:api_access)}" }
-      end
 
-      it { is_expected.to have_http_status(:success) }
-
-      it "does not create a session" do
-        expect { action }.not_to change(Admin::Session, :count)
-      end
-
-      it "is rejected after the admin signs in again" do
-        token = device_authorization.generate_token_for(:api_access)
-        device_authorization.admin_user.update!(last_sign_in_at: 1.second.from_now)
-
+      def action(token: device_authorization.generate_token_for(:api_access))
         get "/admin/dashboard", headers: { "Authorization" => "Bearer #{token}" }
+      end
+
+      it "renders successfully without creating a session" do
+        action
+        aggregate_failures do
+          expect(response).to have_http_status(:ok).and(render_template("admin/dashboards/show"))
+          expect(Admin::Session.count).to eq(0)
+        end
+      end
+
+      it "rejects invalid tokens" do
+        action(token: "invalid")
 
         expect(response).to have_http_status(:unauthorized)
       end
-    end
 
-    context "with an invalid bearer token" do
-      let(:action) { get "/admin/dashboard", headers: { "Authorization" => "Bearer invalid" } }
+      it "rejects deleted tokens" do
+        token = device_authorization.generate_token_for(:api_access)
+        device_authorization.destroy
+        action(token:)
 
-      it { is_expected.to have_http_status(:unauthorized) }
-    end
-
-    context "with an expired session" do
-      let(:admin) { create(:admin) }
-
-      include_context "with admin session"
-
-      before do
-        admin.sessions.destroy_all
+        expect(response).to have_http_status(:unauthorized)
       end
 
-      it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
+      it "rejects tokens issued before the last admin sign in" do
+        token = device_authorization.generate_token_for(:api_access)
+        device_authorization.admin_user.update!(last_sign_in_at: 1.second.from_now)
 
-      it "clears the admin session" do
-        action
-        expect(cookies[:admin_session_id]).to be_blank
+        action(token:)
+
+        expect(response).to have_http_status(:unauthorized)
       end
     end
   end
 
   describe "GET //admin/dashboard" do
-    subject { action && response }
-
     # Rails routes repeated slashes as if they were single slashes
-    let(:action) { get "http://www.example.com//admin/dashboard" }
+    def action = get "http://www.example.com//admin/dashboard"
 
-    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
+    it "renders dashboard when signed in" do
+      sign_in_admin
+      action
+      expect(response).to have_http_status(:ok).and(render_template("admin/dashboards/show"))
+    end
 
-    context "with a valid admin session" do
-      include_context "with admin session"
-
-      it { is_expected.to have_http_status(:success) }
+    it "redirects anonymous users to sign in" do
+      action
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
     end
   end
 
   describe "GET /admin/session/new" do
-    subject { action && response }
+    def action = get "/admin/session/new"
 
-    let(:action) { get "/admin/session/new" }
-
-    it { is_expected.to have_http_status(:success) }
+    it "renders sign in for anonymous users" do
+      action
+      expect(response).to have_http_status(:ok).and(render_template("admin/sessions/new"))
+    end
   end
 
   # Only the session resource is exempt from authentication, not every path that shares its prefix
   %w[/admin/sessions /admin/sessions/1 /admin/session_types /admin/session-types /admin/session.json].each do |path|
-    describe "GET #{path}" do
-      subject { action && response }
-
-      let(:action) { get path }
-
-      it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
+    it "redirects anonymous users from GET #{path} to sign in" do
+      get path
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
     end
   end
 
   # Only "/admin" and paths under it are admin paths, not every path that shares its prefix
   describe "GET /administrator" do
-    subject { action && response }
+    def action = get "/administrator"
 
-    let(:action) { get "/administrator" }
-
-    it { is_expected.to have_http_status(:not_found) }
+    it "is not an admin path" do
+      action
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "GET /admin" do
-    subject { action && response }
+    def action = get "/admin"
 
-    let(:action) { get "/admin" }
-
-    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
+    it "redirects anonymous users to sign in" do
+      action
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
+    end
   end
 
   describe "GET /admin/guess" do
-    subject { action && response }
+    def action = get "/admin/guess"
 
-    let(:action) { get "/admin/guess" }
-
-    it { is_expected.to have_http_status(:see_other).and(redirect_to("/admin/session/new")) }
+    it "redirects anonymous users to sign in" do
+      action
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
+    end
   end
 end

@@ -8,7 +8,7 @@ RSpec.describe Admin::BackgroundJobsController do
   let(:solid_job) { SolidQueue::Job.enqueue(active_job) }
   let(:background_job) { BackgroundJob.new(solid_job) }
 
-  include_context "with admin session"
+  before { sign_in_admin(admin) }
 
   describe "GET /admin/background_jobs" do
     let(:action) { get admin_background_jobs_path }

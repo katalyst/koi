@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Admin::AdminUsersController do
   let(:admin_user) { create(:admin_user) }
 
-  include_context "with admin session"
+  before { sign_in_admin } # a different admin
 
   describe "GET /admin/admin_users" do
     let(:action) { get admin_admin_users_path }
@@ -17,7 +17,7 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_admin_users_path, headers:)
 
@@ -36,7 +36,7 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(archived_admin_admin_users_path, headers:)
 
@@ -55,7 +55,7 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(new_admin_admin_user_path, headers:)
 
@@ -79,7 +79,7 @@ RSpec.describe Admin::AdminUsersController do
       expect { action }.to change(Admin::User, :count).by(1)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         post(admin_admin_users_path, headers:, params: { admin_user: admin_params })
 
@@ -98,7 +98,7 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_admin_user_path(admin_user), headers:)
 
@@ -117,7 +117,7 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(edit_admin_admin_user_path(admin_user), headers:)
 
@@ -162,7 +162,7 @@ RSpec.describe Admin::AdminUsersController do
       end
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         patch(admin_admin_user_path(admin_user), headers:, params: { admin_user: admin_params })
 
@@ -187,7 +187,7 @@ RSpec.describe Admin::AdminUsersController do
       expect { action }.to(change { Admin::User.archived.count }.to(2))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         put(archive_admin_admin_users_path, headers:, params:)
 
@@ -212,7 +212,7 @@ RSpec.describe Admin::AdminUsersController do
       expect { action }.to(change { Admin::User.not_archived.count }.from(1).to(3))
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         put(restore_admin_admin_users_path, headers:, params:)
 
@@ -249,7 +249,7 @@ RSpec.describe Admin::AdminUsersController do
       end
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         delete(admin_admin_user_path(admin_user), headers:)
 

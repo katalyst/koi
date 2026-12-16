@@ -3,10 +3,9 @@
 require "rails_helper"
 
 RSpec.describe <%= controller_class_name %>Controller do
-  let(:admin) { create(:admin) }
   let(:<%= singular_name %>) { create(:<%= singular_name %>) }
 
-  include_context "with admin session"
+  before { sign_in_admin }
 
   describe "GET /admin/<%= plural_name %>" do
     let(:action) { get <%= admin_index_helper %> }

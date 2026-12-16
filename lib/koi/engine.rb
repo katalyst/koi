@@ -28,7 +28,7 @@ module Koi
     end
 
     initializer "koi.autoload", before: :setup_once_autoloader do
-      %w[lib/katalyst-koi.rb lib/generators lib/tasks].each do |path|
+      %w[lib/katalyst-koi.rb lib/koi/rspec.rb lib/generators lib/tasks].each do |path|
         Rails.autoloaders.once.ignore File.expand_path(root.join(path))
       end
     end

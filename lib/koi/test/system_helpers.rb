@@ -59,7 +59,6 @@ module Koi
       def current_authenticator
         return @current_authenticator if instance_variable_defined?(:@current_authenticator)
 
-        # WebAuthn rejects IP addresses as relying party ids, and passkeys are added for localhost
         unless URI(page.current_url).host == webauthn_host
           raise "Passkeys can only be enrolled on #{webauthn_host}, the current URL is #{page.current_url}. " \
                 "Visit a #{webauthn_host} URL first, or set Capybara.app_host = \"http://localhost\"."

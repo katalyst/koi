@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Admin::AdminRolesController do
   let(:role) { create(:admin_role) }
 
-  include_context "with admin session"
+  before { sign_in_admin }
 
   describe "GET /admin/admin_roles" do
     let(:action) { get admin_admin_roles_path }
@@ -19,7 +19,7 @@ RSpec.describe Admin::AdminRolesController do
       expect(response).to have_http_status(:success)
     end
 
-    it_behaves_like "with bearer token authentication" do
+    it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_admin_roles_path, headers:)
 

@@ -6,9 +6,10 @@ RSpec.describe Admin::FeatureFlagsController do
   let(:admin) { create(:admin) }
   let(:key) { "my_feature" }
 
-  include_context "with admin session"
-
-  before { Flipper.add(key) }
+  before do
+    sign_in_admin(admin)
+    Flipper.add(key)
+  end
 
   describe "GET /admin/feature_flags" do
     let(:action) { get admin_feature_flags_path }
