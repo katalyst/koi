@@ -10,7 +10,9 @@
 
 <%= table_selection_with(collection:) do %>
   <%= tag.button("Retry", formaction: retry_all_admin_background_jobs_path, formmethod: :post, class: "button") %>
-  <%= tag.button("Discard", formaction: discard_all_admin_background_jobs_path, formmethod: :delete, class: "button button--secondary") %>
+  <%= tag.button("Discard",
+                 formaction: discard_all_admin_background_jobs_path,
+                 formmethod: :delete, class: "button", data: { ghost_button: "" }) %>
 <% end %>
 
 <%= table_with(collection:) do |row, job| %>

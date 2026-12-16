@@ -32,12 +32,15 @@ module Koi
           end
 
           options = controller.webauthn_relying_party.options_for_registration(
-            user:    {
+            user:                    {
               id:           user.webauthn_id,
               name:         user.email,
               display_name: user.name,
             },
-            exclude: user.credentials.pluck(:external_id),
+            exclude:                 user.credentials.pluck(:external_id),
+
+            # passkey must be discoverable, this is the default for most providers
+            authenticator_selection: { resident_key: "required" },
           )
 
           session[:registration_challenge] = options.challenge

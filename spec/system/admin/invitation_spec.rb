@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "admin/invites" do
+  include Koi::Test::SystemHelpers
+
   it "creates an invitation" do
     admin = create(:admin)
     visit "/admin/admin_users/new"
@@ -37,5 +39,30 @@ RSpec.describe "admin/invites" do
     click_on "Sign in"
 
     expect(page).to have_current_path(new_admin_profile_credential_path)
+  end
+
+  it "accepts an invitation, creates a passkey, and signs back in with it" do
+    admin = create(:admin, password: "")
+    token = admin.generate_token_for(:password_reset)
+
+    visit admin_session_token_path(token)
+    create_authenticator
+
+    expect(page).to have_text("Welcome, #{admin.name}")
+    click_on "Sign in"
+
+    expect(page).to have_css("h1", text: "Create a passkey")
+    click_on "Next"
+
+    expect(page).to have_current_path("/admin/dashboard")
+    expect(admin.credentials.count).to eq(1)
+
+    click_on "Menu"
+    click_on "Log out"
+
+    expect(page).to have_current_path("/admin/session/new")
+    click_on "Sign in with a passkey"
+
+    expect(page).to have_current_path("/admin/dashboard")
   end
 end

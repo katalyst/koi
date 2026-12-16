@@ -3,6 +3,20 @@
 require "rails_helper"
 
 RSpec.describe "admin/authentication" do
+  include Koi::Test::SystemHelpers
+
+  it "supports passkey login" do
+    admin = create(:admin)
+
+    visit new_admin_session_path
+
+    create_admin_credential_for_browser(admin)
+
+    click_button "Sign in with a passkey"
+
+    expect(page).to have_button("Menu")
+  end
+
   it "supports password login with 2fa" do
     admin = create(:admin)
     visit "/admin"
