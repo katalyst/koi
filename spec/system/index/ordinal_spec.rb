@@ -3,19 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "index/ordinal" do
-  let(:admin) { create(:admin) }
-
   before do
-    visit "/admin"
-
-    fill_in "Email", with: admin.email
-    click_on "Next"
-
-    fill_in "Password", with: admin.password
-    click_on "Next"
-
-    fill_in "Token", with: admin.otp.now
-    click_on "Next"
+    sign_in_admin
 
     %i[first second third].each_with_index do |n, i|
       create(:banner, name: n, ordinal: i)

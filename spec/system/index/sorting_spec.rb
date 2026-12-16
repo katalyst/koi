@@ -3,19 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "index/sorting" do
-  let(:admin) { create(:admin) }
-
   before do
-    visit "/admin"
-
-    fill_in "Email", with: admin.email
-    click_on "Next"
-
-    fill_in "Password", with: admin.password
-    click_on "Next"
-
-    fill_in "Token", with: admin.otp.now
-    click_on "Next"
+    sign_in_admin
 
     %i[first second third].map do |n|
       create(:announcement, name: n, title: n.to_s.titleize)

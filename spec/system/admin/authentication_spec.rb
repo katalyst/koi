@@ -69,14 +69,7 @@ RSpec.describe "admin/authentication" do
     admin = create(:admin)
     visit "/admin/admin_users"
 
-    fill_in "Email", with: admin.email
-    click_on "Next"
-
-    fill_in "Password", with: admin.password
-    click_on "Next"
-
-    fill_in "Token", with: admin.otp.now
-    click_on "Next"
+    sign_in_admin(admin)
 
     expect(page).to have_current_path("/admin/admin_users")
   end

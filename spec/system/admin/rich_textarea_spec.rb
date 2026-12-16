@@ -3,19 +3,7 @@
 require "rails_helper"
 
 RSpec.describe "admin rich textarea integration" do
-  before do
-    admin = create(:admin)
-    visit "/admin"
-
-    fill_in "Email", with: admin.email
-    click_on "Next"
-
-    fill_in "Password", with: admin.password
-    click_on "Next"
-
-    fill_in "Token", with: admin.otp.now
-    click_on "Next"
-  end
+  before { sign_in_admin }
 
   context "with the trix editor" do
     it "uploads attachments via the admin direct uploads endpoint" do

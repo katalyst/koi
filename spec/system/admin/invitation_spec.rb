@@ -7,16 +7,9 @@ RSpec.describe "admin/invites" do
 
   it "creates an invitation" do
     admin = create(:admin)
+
     visit "/admin/admin_users/new"
-
-    fill_in "Email", with: admin.email
-    click_on "Next"
-
-    fill_in "Password", with: admin.password
-    click_on "Next"
-
-    fill_in "Token", with: admin.otp.now
-    click_on "Next"
+    sign_in_admin(admin)
 
     fill_in "Email", with: "john.doe@gmail.com"
     fill_in "Name", with: "John Doe"
