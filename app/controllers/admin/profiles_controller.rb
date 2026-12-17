@@ -27,7 +27,7 @@ module Admin
     private
 
     def profile_params
-      params.expect(admin_user: %i[name email password])
+      params.expect(admin_user: %i[name email])
     end
   end
 end

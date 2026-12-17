@@ -1,5 +1,0 @@
-<%# locals: (admin_user:) %>
-
-<%= turbo_stream.replace(dom_id(admin_user, :otp)) do %>
-  <%= render("form", admin_user:) %>
-<% end %>

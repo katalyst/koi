@@ -70,7 +70,7 @@ Seeing tables such as `admin_users`, `koi_menu_items`, and `url_rewrites` confir
 
 ### 3. Seed Koi defaults and create an admin user
 
-The template already appends `Koi::Engine.load_seed` to `db/seeds.rb`. Run the seeds; in development this creates the default Katalyst admin (name from `id -F`, email `<user>@katalyst.com.au`, password `password`). You can use that seed account immediately or create additional admins as needed. See `user-management.md` for detailed guidance on how the seeded account works and how to adjust it safely.
+The template already appends `Koi::Engine.load_seed` to `db/seeds.rb`. Run the seeds; in development this creates the default Katalyst admin (name from `id -F`, email `<user>@katalyst.com.au`). You can use that seed account immediately or create additional admins as needed. See `user-management.md` for detailed guidance on how the seeded account works and how to adjust it safely.
 
 ```sh
 bin/rails db:seed
@@ -89,9 +89,9 @@ bin/admin-adduser
 bin/admin-adduser -n "Casey Client" -e "casey@example.com"
 ```
 
-If the seed already created an account for your shell user, `bin/admin-adduser` exits early with a warning. In that case either pass `-e` to create a different user, or run `bin/admin-reset <email>` to generate a fresh login link for the existing account. `user-management.md` covers additional workflows, including changing the seeded email and avoiding redirect loops during logout.
+If the seed already created an account for your shell user, `bin/admin-adduser` exits early with a warning. In that case either pass `-e` to create a different user, or run `bin/admin-login <email>` to generate a fresh login link for the existing account. `user-management.md` covers additional workflows, including changing the seeded email and avoiding redirect loops during logout.
 
-The script prints either a full login URL or a relative `/admin/session/token/<token>` path; copy it into your browser to finish activation.
+The script prints either a full login URL or a relative `/admin/session/tokens/<token>` path; copy it into your browser to finish activation.
 
 **Verify**
 
@@ -108,8 +108,8 @@ bin/dev
 
 Visit these URLs in your browser:
 
-- `http://localhost:3000/` – shows the scaffolded homepage from the template.
-- `http://localhost:3000/admin` – loads the Koi admin shell.
+- `https://localhost/` – shows the scaffolded homepage from the template.
+- `https://localhost/admin` – loads the Koi admin shell.
 
 Log in using the credentials or token from the previous step. In development, `Koi.config.authenticate_local_admins` signs you in automatically when an `Admin::User` exists with your shell email. Disable this behaviour by adding `Koi.configure { |c| c.authenticate_local_admins = false }` in `config/initializers/koi.rb` if you need to exercise the full login flow.
 
@@ -200,11 +200,11 @@ Append the engine seeds so core data (default admin, cache tools, well-known ent
 Koi::Engine.load_seed
 ```
 
-Then run the seeds and create an admin user suitable for your environment.
+Then run the seeds and create an admin user suitable for your environment. Admins sign in with a passkey, so print a login link for the new admin to sign in with and add one:
 
 ```sh
 bin/rails db:seed
-bin/rails runner "Admin::User.create!(name: 'Admin', email: 'admin@example.com', password: 'changeme') unless Admin::User.exists?(email: 'admin@example.com')"
+bin/rails runner "admin = Admin::User.find_or_create_by!(email: 'admin@example.com') { |a| a.name = 'Admin' }; puts Rails.application.routes.url_helpers.admin_session_token_url(admin.generate_token_for(:sign_in), host: 'localhost', protocol: 'https')"
 ```
 
 For employee-specific accounts, reuse the helper from the template by copying `bin/admin-adduser` into your project or building an equivalent Rake task.
@@ -240,14 +240,14 @@ Confirm the suite passes; investigate any failures related to fixtures or authen
 
 - `bin/rails about` succeeds.
 - `bin/rails db:version` reports the latest migration and SQLite tables include `admin_users`.
-- You can generate or reset an admin using `bin/admin-adduser` / `bin/admin-reset` or your custom script.
+- You can create an admin with `bin/admin-adduser`, or generate a login link for an existing admin with `bin/admin-login`.
 - Visiting `/admin` in the browser presents the Koi UI and allows navigation between default sections.
 - `bundle exec rspec` (or your equivalent test command) finishes with `0 failures`.
 
 ## Troubleshooting
 
 - **`bin/admin-adduser` exits early:** Pass `-n` and `-e` explicitly; some shells (especially Linux) do not support `id -F` for deriving your full name.
-- **Login token prints as a relative path:** Prefix it with `http://localhost:3000` in development. Configure `Rails.application.routes.default_url_options[:host] = "localhost:3000"` for a persistent fix.
+- **Login token prints as a relative path:** Prefix it with `https://localhost` in development. Configure `Rails.application.routes.default_url_options = { host: "localhost", protocol: "https" }` for a persistent fix.
 - **Auto-login hides the sign-in form:** Temporarily disable `Koi.config.authenticate_local_admins` in the initializer to test credentials manually.
 - **Missing migrations or tables:** Re-run `bin/rails db:prepare` followed by `bin/rails db:migrate`. If you added Koi to an existing app, ensure fixtures/factories load `Admin::User` records as needed for specs.
 

@@ -52,7 +52,6 @@ ActiveRecord::Schema[8.1].define do
 
   create_table "admins", force: :cascade do |t|
     t.string "email", null: false
-    t.string "password_digest", default: "", null: false
     t.integer "sign_in_count", default: 0, null: false
     t.datetime "last_sign_in_at"
     t.string "last_sign_in_ip"
@@ -61,7 +60,6 @@ ActiveRecord::Schema[8.1].define do
     t.string "webauthn_id"
     t.string "name"
     t.datetime "archived_at"
-    t.string "otp_secret"
     t.datetime "last_sign_out_at"
     t.integer "device_authorizations_count", default: 0, null: false
     t.integer "sessions_count", default: 0, null: false

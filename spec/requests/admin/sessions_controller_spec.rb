@@ -68,6 +68,18 @@ RSpec.describe Admin::SessionsController do
       expect(response.body).to include("Passkey sign in failed")
     end
 
+    it "rejects rate limited requests" do
+      allow(described_class.cache_store).to receive(:increment).and_return(11)
+      action(response: { id: 123 }.to_json)
+      expect(response).to have_http_status(:too_many_requests).and(have_rendered("new"))
+    end
+
+    it "shows an error when rate limited" do
+      allow(described_class.cache_store).to receive(:increment).and_return(11)
+      action(response: { id: 123 }.to_json)
+      expect(response.body).to include("Try again later.")
+    end
+
     it "rejects archived users" do
       credential = create_admin_credential
       credential.admin.archive!

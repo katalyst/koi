@@ -3,6 +3,5 @@
 <%= form_with(model: admin_user, url: admin_profile_path) do |form| %>
   <%= form.govuk_text_field :email %>
   <%= form.govuk_text_field :name %>
-  <%= form.govuk_password_field :password, label: { text: "Password (optional)" } %>
   <%= form.button(type: :submit, class: "button") %>
 <% end %>

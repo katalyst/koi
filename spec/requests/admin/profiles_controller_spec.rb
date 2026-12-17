@@ -68,18 +68,6 @@ RSpec.describe Admin::ProfilesController do
       expect { action }.to(change { admin.reload.name })
     end
 
-    it "updates password" do
-      expect { action }.to(change { admin.reload.password_digest })
-    end
-
-    context "with empty password" do
-      let(:admin_params) { { password: "" } }
-
-      it "updates password" do
-        expect { action }.not_to(change { admin.reload.password_digest })
-      end
-    end
-
     context "with errors" do
       let(:admin_params) { { name: "" } }
 

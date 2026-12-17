@@ -9,6 +9,8 @@ Changes in Koi 6 that were not announced as deprecations in Koi 5.14, or that de
 - Upgrade to the latest Koi 5.14.x before upgrading to Koi 6, and resolve its deprecation warnings.
 - Install Koi's migrations with `bin/rails koi:install:migrations` and run them with `bin/rails db:migrate`.
 - Create a baseline checkpoint commit.
+- Take a database backup before deploying. The upgrade migration drops columns, so restoring the backup is the only
+  way back to Koi 5.14.
 
 ## Changed behaviour
 
@@ -28,10 +30,13 @@ migrations back.
 The Koi 5 migrations already copied into `db/migrate` need nothing done to them. They have run and will not run again,
 and can be removed if desired.
 
+The migration drops the `admins.password_digest` and `admins.otp_secret` columns, so Koi 5.14 code no longer runs
+against an upgraded database. Take a database backup before deploying, and roll back a bad deploy by restoring it with
+the Koi 5.14 code.
+
 Do not roll the upgrade back with `db:rollback`. Rolling back `CreateKoi6Schema` removes Koi: it drops every Koi table
-and its data, including admins and their passkeys, and does not restore the Koi 5.14 schema. Roll back a bad deploy in
-code instead. On PostgreSQL, if any of your app's tables have a foreign key to `admins`, the rollback fails and changes
-nothing.
+and its data, including admins and their passkeys, and does not restore the Koi 5.14 schema. On PostgreSQL, if any of
+your app's tables have a foreign key to `admins`, the rollback fails and changes nothing.
 
 ### Admin authentication
 
@@ -101,6 +106,35 @@ ask for an email address. Platform authenticators and password managers already 
 keys that can't store a passkey now fail to register, instead of registering a passkey that can't be used to sign in.
 
 ## Removed features
+
+### Passwords and MFA
+
+Admins now sign in with a passkey only. Password sign-in, OTP-based MFA, and the profile and admin user screens for
+managing them are removed.
+
+Before deploying, find admins who have no passkey, because they can't sign in after the upgrade:
+
+```sh
+bin/rails runner 'puts Admin::User.where.missing(:credentials).pluck(:email)'
+```
+
+After the upgrade, another admin can generate a login link for each of them from their admin user page, and they add
+a passkey when they sign in. If no admin can sign in, generate a link from the Rails console, as described in
+[Recovering Access Without a Passkey](user-management.md#recovering-access-without-a-passkey). Login links issued
+before the upgrade stop working.
+
+Login links now use the `:sign_in` token purpose instead of `:password_reset`, so the `bin/admin-reset` and
+`bin/admin-adduser` scripts copied from koi-template fail on Koi 6. Replace them with koi-template's current versions:
+`bin/admin-login`, which replaces `bin/admin-reset`, and `bin/admin-adduser`.
+
+`CreateKoi6Schema` drops the `admins.password_digest` and `admins.otp_secret` columns, deleting admins' password hashes
+and MFA secrets.
+
+`Koi::Model::OTP` is removed, and Koi no longer depends on `bcrypt`, `rotp` or `rqrcode`. Add them to your Gemfile if
+your app uses them directly, for example `bcrypt` for `has_secure_password` on your own models. Remove `password` and
+`otp_secret` from admin factories, and replace `generate_token_for(:password_reset)` with
+`generate_token_for(:sign_in)`. Koi no longer registers `MFA` and `OTP` as inflection acronyms, so define them in your
+app's `config/initializers/inflections.rb` if your constant names rely on them.
 
 ### Pagination
 

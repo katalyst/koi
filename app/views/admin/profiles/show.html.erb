@@ -15,20 +15,6 @@
   <% row.text(:sessions_count, label: "Sessions") %>
   <% row.date(:previous_active_at, label: "Last active") %>
   <% row.boolean :passkey %>
-  <% row.boolean(:otp, label: "MFA") do |otp| %>
-    <span class="repel">
-      <%= otp %>
-      <% if otp.value %>
-        <%= button_to("Remove", admin_profile_otp_path,
-                      class:  "button button--text",
-                      method: :delete,
-                      form:   { data: { turbo_confirm: "Are you sure?" } }) %>
-      <% else %>
-        <%= link_to("Add", new_admin_profile_otp_path,
-                    class: "button", data: { turbo_frame: "edit" }) %>
-      <% end %>
-    </span>
-  <% end %>
 <% end %>
 
 <div class="repel">

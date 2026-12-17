@@ -84,7 +84,7 @@ module Admin
     end
 
     def admin_user_params
-      params.expect(admin_user: %i[name email password archived])
+      params.expect(admin_user: %i[name email archived])
     end
 
     class Collection < Admin::Collection
@@ -97,7 +97,6 @@ module Admin
       attribute :last_sign_out_at, :date
       attribute :sessions_count, :integer
       attribute :sign_in_count, :integer
-      attribute :password_login, :enum, scope: :has_password_login, multiple: false
       attribute :passkey, :boolean, scope: :has_passkey
     end
   end

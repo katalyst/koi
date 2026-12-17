@@ -27,10 +27,7 @@ Gem::Specification.new do |s|
   s.add_dependency "turbo-rails", ">= 2.0"
 
   # Authorization
-  s.add_dependency "bcrypt", ">= 3.1"
   s.add_dependency "jwt", ">= 3.4"
-  s.add_dependency "rotp", ">= 6.4"
-  s.add_dependency "rqrcode", ">= 3.2"
   s.add_dependency "useragent", ">= 0.16"
   s.add_dependency "webauthn", ">= 3.5"
 

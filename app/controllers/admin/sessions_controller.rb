@@ -10,7 +10,13 @@ module Admin
     before_action :authenticate_local_admin, only: %i[new], if: -> { Koi.config.authenticate_local_admins }
 
     rate_limit to: 10, within: 3.minutes, only: :create, with: -> do
-      redirect_to(new_admin_session_path, status: :too_many_requests, alert: t("koi.auth.too_many_requests"))
+      @admin_user = Admin::User.new
+
+      admin_user.errors.add(:base, t("koi.auth.too_many_requests"))
+
+      respond_to do |format|
+        format.html { render(:new, status: :too_many_requests, locals: { admin_user: }) }
+      end
     end
 
     attr_reader :admin_user

@@ -16,7 +16,7 @@ This guide explains how to use Koi to build consistent administration areas in c
 Koi is a Rails engine that installs a fully-featured admin shell. It gives you:
 
 - Opinionated layouts, navigation, and styling, wired for Turbo, Stimulus, and GOV.UK form components.
-- Authentication flows (password, passkeys/WebAuthn, optional OTP-based MFA, and passwordless login links) using the built-in `Admin::User` model.
+- Authentication flows (passkeys and passwordless login links) using the built-in `Admin::User` model.
 - Shared administrative tooling such as menu management, cache clearing, URL rewrites, and `.well-known` document publishing.
 - Helpers, Stimulus controllers, and view components that streamline CRUD screens built on `Katalyst::Tables` and `Katalyst::Content`.
 - Generators to scaffold models, controllers, views, and navigation entries that match the engine’s conventions.
@@ -107,11 +107,11 @@ Koi::Menu.quick_links = {
 
 ## Authentication and Security
 
-Koi wraps multiple authentication flows (password, OTP, passkeys, magic links) around `Admin::User`. For provisioning steps, invitation flows, and operational scripts, see [`user-management.md`](./user-management.md).
+Koi authenticates `Admin::User` with passkeys, plus magic login links for invitations and recovery. For provisioning steps, invitation flows, and operational scripts, see [`user-management.md`](./user-management.md).
 
-- `Admin::SessionsController` coordinates the multi-step login sequence and hands off to the correct credential flow.
+- `Admin::SessionsController` verifies the passkey assertion and starts the admin session.
 - `Koi::Middleware::AdminAuthentication` guards all `/admin/**` routes, while `Koi::Controller::RecordsAuthentication` records sign-in metadata.
-- OTP/WebAuthn enrolments live in the admin profile, and cache clearing is surfaced via `Admin::CachesController` using the same middleware.
+- Passkey enrolment lives in the admin profile, and cache clearing is surfaced via `Admin::CachesController` using the same middleware.
 - Koi leaves authorisation to the host app—layer Pundit, ActionPolicy, or CanCanCan over generated controllers.
 
 ## Navigation and Layout
@@ -199,7 +199,6 @@ In views, use the provided helpers:
 ### Model Concerns
 
 - `Koi::Model::Archivable` adds an `archived_at` flag, default scopes, and helper methods such as `archive!`/`restore!` (see `app/models/concerns/koi/model/archivable.rb`). Use it for content that can be soft-deleted from the interface.
-- `Koi::Model::OTP` exposes `requires_otp?` and `otp` helpers for models that store an `otp_secret` (`app/models/concerns/koi/model/otp.rb`). It is already included in `Admin::User` but can be reused if you expose other MFA-enabled admin records.
 
 ### Modals and Turbo Frames
 
@@ -219,7 +218,7 @@ Koi integrates the `Katalyst::Content` and `Katalyst::Navigation` engines:
 
 ### Admin Users
 
-Koi ships a full admin-user management surface (index, profile, OTP/passkey enrolment, archive/restore). Treat it as the reference implementation for new CRUD modules. For provisioning flows, CLI helpers, and operational policies, see [`user-management.md`](./user-management.md).
+Koi ships a full admin-user management surface (index, profile, passkey enrolment, archive/restore). Treat it as the reference implementation for new CRUD modules. For provisioning flows, CLI helpers, and operational policies, see [`user-management.md`](./user-management.md).
 
 ### URL Rewrites
 

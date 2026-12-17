@@ -7,8 +7,8 @@ RSpec.describe Admin::Sessions::TokensController do
 
   describe "GET /admin/session/tokens/:token" do
     let(:action) { get admin_session_token_path(token) }
-    let(:admin) { create(:admin, password: "") }
-    let(:token) { admin.generate_token_for(:password_reset) }
+    let(:admin) { create(:admin) }
+    let(:token) { admin.generate_token_for(:sign_in) }
 
     it { is_expected.to be_successful }
 
@@ -42,8 +42,8 @@ RSpec.describe Admin::Sessions::TokensController do
 
   describe "PATCH /admin/session/tokens/:token" do
     let(:action) { patch admin_session_token_path(token) }
-    let(:admin) { create(:admin, password: "") }
-    let(:token) { admin.generate_token_for(:password_reset) }
+    let(:admin) { create(:admin) }
+    let(:token) { admin.generate_token_for(:sign_in) }
 
     it { is_expected.to redirect_to(new_admin_profile_credential_path) }
 

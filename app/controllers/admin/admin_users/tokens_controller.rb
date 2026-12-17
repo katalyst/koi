@@ -10,7 +10,7 @@ module Admin
       attr_reader :admin_user
 
       def create
-        render locals: { token: admin_user.generate_token_for(:password_reset) }
+        render locals: { token: admin_user.generate_token_for(:sign_in) }
       end
 
       private

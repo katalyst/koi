@@ -8,7 +8,7 @@ module Admin
       attr_reader :admin_user
 
       def show
-        if (@admin_user = Admin::User.find_by_token_for(:password_reset, params[:token]))
+        if (@admin_user = Admin::User.find_by_token_for(:sign_in, params[:token]))
           render locals: { admin_user:, token: params[:token] }
         else
           redirect_to(new_admin_session_path, status: :see_other, alert: I18n.t("koi.auth.token_invalid"))
@@ -16,7 +16,7 @@ module Admin
       end
 
       def update
-        if (@admin_user = Admin::User.find_by_token_for(:password_reset, params[:token]))
+        if (@admin_user = Admin::User.find_by_token_for(:sign_in, params[:token]))
           create_admin_session!(admin_user)
 
           if admin_user.credentials.any?

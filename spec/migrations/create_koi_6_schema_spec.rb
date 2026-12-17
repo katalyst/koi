@@ -43,6 +43,14 @@ RSpec.describe "CreateKoi6Schema" do
     pool.with_connection { |connection| connection.insert_fixture(values, table) }
   end
 
+  # Records the statements the block sends to the database, except reads.
+  def schema_statements(&)
+    statements = []
+    subscriber = ->(*, payload) { statements << payload[:sql] unless payload[:sql].match?(/\A\s*(SELECT|PRAGMA)\b/i) }
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record", &)
+    statements
+  end
+
   def rows(table)
     pool.with_connection do |connection|
       connection.select_all("SELECT * FROM #{connection.quote_table_name(table)}").to_a
@@ -82,6 +90,12 @@ RSpec.describe "CreateKoi6Schema" do
     expect { migrate(:up) }.not_to(change { koi_schema })
   end
 
+  it "only sends guarded statements when run again" do
+    migrate(:up)
+
+    expect(schema_statements { migrate(:up) }).to all(match(/\bIF (NOT )?EXISTS\b/))
+  end
+
   it "drops every Koi table and leaves other tables alone" do
     pool.with_connection { |connection| connection.create_table(:announcements) }
     migrate(:up)
@@ -102,6 +116,7 @@ RSpec.describe "CreateKoi6Schema" do
 
   context "with a database at the Koi 5.14 schema" do
     let(:koi_5_14_schema) { Koi::Engine.root.join("spec/fixtures/schema/koi_5_14.rb").read }
+    let(:removed_columns) { %w[password_digest otp_secret] }
 
     before do
       load_schema("koi_5_14")
@@ -110,10 +125,17 @@ RSpec.describe "CreateKoi6Schema" do
     it "keeps the existing schema, legacy column shapes included" do
       migrate(:up)
 
-      expect(koi_schema).to eq(koi_5_14_schema)
+      expect(koi_schema).to eq(koi_5_14_schema.lines.grep_v(/"(#{removed_columns.join('|')})"/).join)
     end
 
-    it "keeps a row in every Koi table" do
+    it "drops the password and MFA columns" do
+      migrate(:up)
+
+      columns = pool.with_connection { |connection| connection.columns(:admins).map(&:name) }
+      expect(columns).not_to include(*removed_columns)
+    end
+
+    it "keeps a row in every Koi table, without the dropped columns" do
       timestamp = "2026-01-01 00:00:00"
       insert(:admins, id: 1, email: "admin@example.com", password_digest: "digest", otp_secret: "secret")
       insert(:admin_roles, id: 1, slug: "deploy", created_at: timestamp, updated_at: timestamp)
@@ -126,7 +148,9 @@ RSpec.describe "CreateKoi6Schema" do
       insert(:well_knowns, id: 1, name: "security.txt", purpose: "security", content_type: "text/plain",
              content: "Contact: security@example.com", created_at: timestamp, updated_at: timestamp)
 
-      expect { migrate(:up) }.not_to(change { koi_tables.index_with { |table| rows(table) } })
+      expect { migrate(:up) }.not_to(change do
+        koi_tables.index_with { |table| rows(table).map { |row| row.except(*removed_columns) } }
+      end)
     end
 
     it "drops only the Koi tables when rolled back" do

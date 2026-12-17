@@ -24,7 +24,6 @@ Rails.application.routes.draw do
 
     resource :profile, only: %i[show edit update], shallow: true do
       resources :credentials, only: %i[show new create update destroy]
-      resource :otp, only: %i[new create destroy]
     end
 
     resource :session, only: %i[new create destroy] do

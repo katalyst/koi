@@ -28,7 +28,6 @@ class CreateKoi6Schema < ActiveRecord::Migration[8.1]
   def create_admins
     create_table :admins, if_not_exists: true do |t|
       t.string :email, null: false
-      t.string :password_digest, null: false, default: ""
       t.integer :sign_in_count, null: false, default: 0
       t.datetime :last_sign_in_at
       t.string :last_sign_in_ip
@@ -36,11 +35,16 @@ class CreateKoi6Schema < ActiveRecord::Migration[8.1]
       t.string :webauthn_id
       t.string :name
       t.datetime :archived_at
-      t.string :otp_secret
       t.datetime :last_sign_out_at
       t.integer :device_authorizations_count, null: false, default: 0
       t.integer :sessions_count, null: false, default: 0
     end
+
+    # Guarded by hand: SQLite ignores remove_column's if_exists and rebuilds the table anyway.
+    if column_exists?(:admins, :password_digest)
+      remove_column :admins, :password_digest, :string, null: false, default: ""
+    end
+    remove_column :admins, :otp_secret, :string if column_exists?(:admins, :otp_secret)
 
     add_index :admins, :email, unique: true, if_not_exists: true
   end

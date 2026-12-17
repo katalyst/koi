@@ -22,8 +22,8 @@ RSpec.describe "admin/invites" do
   end
 
   it "can accept an invitation" do
-    admin = create(:admin, password: "")
-    token = admin.generate_token_for(:password_reset)
+    admin = create(:admin)
+    token = admin.generate_token_for(:sign_in)
 
     visit "admin/session/tokens/#{token}"
 
@@ -35,8 +35,8 @@ RSpec.describe "admin/invites" do
   end
 
   it "accepts an invitation, creates a passkey, and signs back in with it" do
-    admin = create(:admin, password: "")
-    token = admin.generate_token_for(:password_reset)
+    admin = create(:admin)
+    token = admin.generate_token_for(:sign_in)
 
     visit admin_session_token_path(token)
     create_authenticator
