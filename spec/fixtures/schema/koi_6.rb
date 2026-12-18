@@ -33,6 +33,17 @@ ActiveRecord::Schema[8.1].define do
     t.check_constraint "admin_user_id IS NULL OR admin_role_id IS NULL", name: "admin_device_authorizations_single_actor"
   end
 
+  create_table "admin_invitations", force: :cascade do |t|
+    t.integer "admin_user_id", null: false
+    t.integer "created_by_id"
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_user_id"], name: "index_admin_invitations_on_admin_user_id"
+    t.index ["created_by_id"], name: "index_admin_invitations_on_created_by_id"
+  end
+
   create_table "admin_roles", force: :cascade do |t|
     t.string "slug", null: false
     t.datetime "tokens_revoked_at"
@@ -88,5 +99,7 @@ ActiveRecord::Schema[8.1].define do
   add_foreign_key "admin_credentials", "admins"
   add_foreign_key "admin_device_authorizations", "admin_roles"
   add_foreign_key "admin_device_authorizations", "admins", column: "admin_user_id"
+  add_foreign_key "admin_invitations", "admins", column: "admin_user_id"
+  add_foreign_key "admin_invitations", "admins", column: "created_by_id"
   add_foreign_key "admin_sessions", "admins"
 end

@@ -15,6 +15,8 @@ RSpec.describe Admin::User do
   it { is_expected.to have_many(:credentials).class_name("Admin::Credential").dependent(:destroy) }
   it { is_expected.to have_many(:device_authorizations).class_name("Admin::DeviceAuthorization").dependent(:destroy) }
   it { is_expected.to have_many(:sessions).class_name("Admin::Session").dependent(:destroy) }
+  it { is_expected.to have_many(:invitations).class_name("Admin::Invitation").dependent(:destroy) }
+  it { is_expected.to have_many(:sent_invitations).with_foreign_key(:created_by_id).dependent(:nullify) }
 
   it { is_expected.to allow_values("a@b.com").for(:email) }
   it { is_expected.not_to allow_values("@b.com", "fail").for(:email) }
@@ -44,6 +46,16 @@ RSpec.describe Admin::User do
 
   describe ".archived" do
     it { expect(described_class.archived).to contain_exactly(archived) }
+  end
+
+  describe "#can_sign_in?" do
+    it "is true for an active admin" do
+      expect(admin.can_sign_in?).to be(true)
+    end
+
+    it "is false for an archived admin" do
+      expect(archived.can_sign_in?).to be(false)
+    end
   end
 
   describe "#last_active_at" do
