@@ -15,8 +15,6 @@ module Admin
     validates :name, :email, presence: true
     validates :email, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
 
-    generates_token_for(:sign_in, expires_in: 30.minutes) { last_sign_in_at }
-
     has_many :credentials,
              class_name: "Admin::Credential",
              dependent:  :destroy,
@@ -25,6 +23,15 @@ module Admin
              class_name: "Admin::DeviceAuthorization",
              dependent:  :destroy,
              inverse_of: :admin_user
+    has_many :invitations,
+             class_name: "Admin::Invitation",
+             dependent:  :destroy,
+             inverse_of: :admin_user
+    has_many :sent_invitations,
+             class_name:  "Admin::Invitation",
+             dependent:   :nullify,
+             foreign_key: :created_by_id,
+             inverse_of:  :created_by
     has_many :sessions,
              class_name: "Admin::Session",
              dependent:  :destroy,
@@ -54,6 +61,10 @@ module Admin
       credentials.any?
     end
     alias passkey passkey?
+
+    def can_sign_in?
+      !archived?
+    end
 
     # Describe the last time the user signed in or out. For self-reflection, excludes the current session.
     #

@@ -18,12 +18,22 @@ RSpec.describe "CreateKoi6Schema" do
   let(:tmpdir) { Dir.mktmpdir }
   let(:expected_schema) { Koi::Engine.root.join("spec/fixtures/schema/koi_6.rb").read }
   let(:koi_tables) do
-    %w[admin_credentials admin_device_authorizations admin_roles admin_sessions admins url_rewrites well_knowns]
+    %w[admin_credentials admin_device_authorizations admin_invitations admin_roles admin_sessions admins url_rewrites
+       well_knowns]
   end
 
   after do
     handler.clear_all_connections!(:all)
     FileUtils.remove_entry(tmpdir)
+  end
+
+  # Tables Koi 6 adds to a Koi 5.14 database.
+  def koi_6_tables
+    %w[admin_invitations]
+  end
+
+  def koi_5_14_tables
+    koi_tables - koi_6_tables
   end
 
   def migrate(direction)
@@ -57,14 +67,22 @@ RSpec.describe "CreateKoi6Schema" do
     end
   end
 
-  # Dumps the Koi tables and their foreign keys in the shape of the schema fixtures.
-  def koi_schema
-    dump         = ActiveRecord::SchemaDumper.dump(pool, StringIO.new).string
+  # Dumps the given Koi tables and their foreign keys in the shape of the schema fixtures.
+  def koi_schema(only: koi_tables)
+    schema_subset(ActiveRecord::SchemaDumper.dump(pool, StringIO.new).string, only:)
+  end
+
+  # Reads the given tables and their foreign keys from a schema fixture.
+  def fixture_schema(name, only:)
+    schema_subset(Koi::Engine.root.join("spec/fixtures/schema/#{name}.rb").read, only:)
+  end
+
+  def schema_subset(dump, only:)
     tables       = dump.to_enum(:scan, /^  create_table "(\w+)".*?^  end\n/m).filter_map do
-      Regexp.last_match[0] if koi_tables.include?(Regexp.last_match[1])
+      Regexp.last_match[0] if only.include?(Regexp.last_match[1])
     end
     foreign_keys = dump.lines.grep(/^  add_foreign_key "(\w+)"/).select do |line|
-      koi_tables.include?(line[/"(\w+)"/, 1])
+      only.include?(line[/"(\w+)"/, 1])
     end
 
     <<~RUBY
@@ -125,7 +143,14 @@ RSpec.describe "CreateKoi6Schema" do
     it "keeps the existing schema, legacy column shapes included" do
       migrate(:up)
 
-      expect(koi_schema).to eq(koi_5_14_schema.lines.grep_v(/"(#{removed_columns.join('|')})"/).join)
+      expect(koi_schema(only: koi_5_14_tables))
+        .to eq(koi_5_14_schema.lines.grep_v(/"(#{removed_columns.join('|')})"/).join)
+    end
+
+    it "adds the tables new in Koi 6" do
+      migrate(:up)
+
+      expect(koi_schema(only: koi_6_tables)).to eq(fixture_schema("koi_6", only: koi_6_tables))
     end
 
     it "drops the password and MFA columns" do
@@ -149,7 +174,7 @@ RSpec.describe "CreateKoi6Schema" do
              content: "Contact: security@example.com", created_at: timestamp, updated_at: timestamp)
 
       expect { migrate(:up) }.not_to(change do
-        koi_tables.index_with { |table| rows(table).map { |row| row.except(*removed_columns) } }
+        koi_5_14_tables.index_with { |table| rows(table).map { |row| row.except(*removed_columns) } }
       end)
     end
 

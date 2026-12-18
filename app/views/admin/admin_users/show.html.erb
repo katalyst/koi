@@ -26,6 +26,10 @@
   <% row.boolean(:archived) %>
 <% end %>
 
-<% unless admin_user.archived? %>
-  <%= button_to "Generate login link", admin_admin_user_tokens_path(admin_user), class: "button", form: { id: "invite" } %>
+<h3>Sign-in links</h3>
+
+<% if admin_user.can_sign_in? %>
+  <%= button_to "Create a sign-in link", admin_admin_user_invitations_path(admin_user), class: "button", form: { id: "invite" } %>
 <% end %>
+
+<%= render("admin/invitations/invitations", admin_user:) %>

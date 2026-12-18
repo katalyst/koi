@@ -7,7 +7,7 @@ Rails.application.routes.draw do
       put :archive, on: :collection
       put :restore, on: :collection
 
-      resources :tokens, only: %i[create], module: :admin_users
+      resources :invitations, only: %i[create], module: :admin_users
     end
 
     resources :admin_roles, only: %i[index show]
@@ -27,8 +27,9 @@ Rails.application.routes.draw do
     end
 
     resource :session, only: %i[new create destroy] do
-      # JWT tokens contain periods
-      resources :tokens, param: :token, only: %i[show update], token: /[^\/]+/, module: :sessions
+      # Invitations are found by an opaque signed token: match up to the next slash, unlike the default constraint.
+      # Naming the parameter token keeps it in apps' filter_parameters.
+      resources :invitations, only: %i[show update], param: :token, token: /[^\/]+/, module: :sessions
     end
 
     resources :background_jobs, only: %i[index show], param: :active_job_id do

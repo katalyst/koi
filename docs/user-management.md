@@ -7,18 +7,25 @@ Use this guide to understand how the Koi engine models admin users, which authen
 - **Model**: `Admin::User` (`app/models/admin/user.rb`) stores names, emails, and sign-in timestamps on the `admins` table. It mixes in `Koi::Model::Archivable` so records can be archived instead of deleted.
 - **Session enforcement**: `Koi::Middleware::AdminAuthentication` intercepts all `/admin` requests and redirects unauthenticated visitors to `/admin/session/new`, preserving the original path in `flash[:redirect]` for post-login return.
 - **Controller helpers**: Every admin controller includes `Koi::Controller`, which exposes `current_admin_user`, `current_admin`, and `admin_signed_in?` to controllers and views (`app/controllers/concerns/koi/controller.rb`). Use these helpers for scoping queries or rendering personalised UI.
-- **Authentication features**: Admins sign in with WebAuthn passkeys. Koi also supports magic login links, for inviting admins and for admins who can't use their passkey, and a development-only auto-login (`Koi.config.authenticate_local_admins`). Sign-in/out events update `sign_in_count` and timestamps via `Koi::Controller::RecordsAuthentication`.
+- **Authentication features**: Admins sign in with WebAuthn passkeys. Koi also supports sign-in links, for inviting admins and for admins who can't use their passkey, and a development-only auto-login (`Koi.config.authenticate_local_admins`). Sign-in/out events update `sign_in_count` and timestamps via `Koi::Controller::RecordsAuthentication`.
 - **No authorisation layer**: Koi does not ship with policies or role-based access. Projects must layer their own Pundit, CanCan, or bespoke authorisation checks on top of the authenticated admin.
 
 ## Authentication Options
 
 ### Passkeys (WebAuthn)
 
-Admins can register WebAuthn credentials from their profile (`/admin/admin_users/:id`). `Admin::CredentialsController` issues a challenge, stores it in the session, and captures device metadata when the OS completes attestation. Subsequent logins call `webauthn_authenticate!`, which verifies the assertion, updates the credential `sign_count`, and signs the admin in passwordlessly. Registration requires `https://` in production; browsers only permit WebAuthn on HTTPS origins or `http://localhost`.
+Admins register WebAuthn credentials from their profile (`/admin/profile`). `Admin::CredentialsController` issues a challenge, stores it in the session, and captures device metadata when the OS completes attestation. Subsequent logins call `webauthn_authenticate!`, which verifies the assertion, updates the credential `sign_count`, and signs the admin in passwordlessly. Registration requires `https://` in production; browsers only permit WebAuthn on HTTPS origins or `http://localhost`.
 
-### Magic Login Links
+### Sign-in Links
 
-`Admin::TokensController` uses `generates_token_for(:sign_in, expires_in: 30.minutes)` to mint short-lived login links. Tokens expire after the first successful sign-in (because the generator ties validity to `last_sign_in_at`). Use these links when inviting new admins or when someone loses access to their passkey (see [Recovering Access Without a Passkey](#recovering-access-without-a-passkey)). Koi renders the link in the UI; projects are responsible for delivering it (email, chat, etc.).
+A sign-in link signs in as one admin without a passkey. Each link is an `Admin::Invitation` record (`app/models/admin/invitation.rb`), and the link's URL, `/admin/session/invitations/<token>`, carries a signed token naming it. A link:
+
+- **Lasts 2 hours** from when it was made (`Admin::Invitation::LIFETIME`).
+- **Works once.** Signing in with it marks the invitation used.
+- **Ends when the admin signs in another way**, for example with a passkey, after the link was made.
+- **Doesn't work for archived admins.**
+
+Opening a link that no longer works redirects to the sign-in page with an error. Make links from the admin user page's *Create a sign-in link* button, which records the admin who made it, or with `bin/koi admin invite` (see [`bin/koi`](#binkoi)). Use them to invite new admins or when someone loses access to their passkey (see [Recovering Access Without a Passkey](#recovering-access-without-a-passkey)). Koi shows the link; projects are responsible for delivering it (email, chat, etc.).
 
 ### Development Auto-login
 
@@ -52,27 +59,39 @@ bin/rails runner 'puts Admin::User.pluck(:email, :sign_in_count)'
 
 Expect to see at least one record with the shell-derived email and `sign_in_count` of 0 or 1.
 
-### CLI Helpers
+### `bin/koi`
 
-Projects bootstrapped from `koi-template` ship with helper scripts in `bin/`:
+`bin/rails koi:install` writes `bin/koi` into the app, alongside Koi's migrations. Commit it. It manages admins from the command line:
 
-- `bin/admin-adduser [-n "Full Name"] [-e email@example.com]` creates or reuses an admin, printing a login URL. When no `-e` is supplied, the script defaults to `<unix-user>@katalyst.com.au`.
-- `bin/admin-login <email>` generates a login link for an existing admin.
+- **`bin/koi admin create -n NAME -e EMAIL`** creates an admin and prints their first sign-in link. In development, with neither option, it creates an admin for you: `<your login name>@katalyst.com.au`, with your account's full name. It fails if the admin already exists; use `invite` for them instead.
+- **`bin/koi admin invite EMAIL`** prints a sign-in link for an existing, active admin.
+- **`bin/koi admin list`** lists active admins with their number of passkeys and when they last signed in.
+- **`bin/koi help`** lists the commands, and `bin/koi admin help COMMAND` describes one.
 
-Copy these scripts into existing apps or implement equivalent Rake tasks so onboarding is reproducible.
+`create` and `invite` print the link and when it stops working:
+
+```text
+Created admin user Casey Client <casey@example.com>
+Sign-in link: /admin/session/invitations/eyJfcmFpbHMiOnsi...
+Works once, until 18 Dec 17:22
+```
+
+The link is a full URL when the app sets a default URL host (`Rails.application.routes.default_url_options`), otherwise a path: prefix it with the site's admin host.
+
+On a deployed app, run `bin/koi` on the server through the shell access you already use for a Rails console there (for example `bin/ecs-ssh` in apps from `koi-template`). It runs in that server's Rails environment.
 
 **Verify**
 
 ```sh
-bin/admin-adduser -n "Test Admin" -e "test-admin@example.com"
-# paste the emitted /admin/session/tokens/... URL into a browser and confirm it signs you in
+bin/koi admin create -n "Casey Client" -e "casey@example.com"
+# open the printed /admin/session/invitations/... link in a browser and confirm it signs you in
 ```
 
 ### Admin UI Workflows
 
 Navigate to `/admin/admin_users` to manage accounts:
 
-- **Create**: Click *New admin user*, supply name and email, and submit. Koi creates the record with no way to sign in yet; use *Generate login link* to send them an activation URL.
+- **Create**: Click *New admin user*, supply name and email, and submit. Koi creates the record with no way to sign in yet; use *Create a sign-in link* to send them a sign-in link.
 - **Edit**: Admins can update each other’s names/emails.
 - **Archive / Restore / Delete**: First archive an admin to revoke access (sets `archived_at`). Archived admins are hidden from default queries; use the *Archived* tab to restore or permanently delete them (hard delete only works from the archived list).
 - **Audit**: The show view surfaces `last_sign_in_at`, passkey status, and whether the account is archived.
@@ -87,7 +106,7 @@ Expect `archived` to be `false` for active users and `passkeys` to reflect any r
 
 ## Managing Passkeys
 
-From an admin’s profile (accessible via the header avatar or `/admin/admin_users/:id`):
+From an admin’s profile (accessible via the header avatar or `/admin/profile`):
 
 - Choose *New passkey* to open the WebAuthn registration dialog. The browser prompts for a device, and Koi stores the resulting credential in `admin_credentials`. You can name each credential to track which device it belongs to and remove stale ones individually.
 
@@ -95,40 +114,44 @@ From an admin’s profile (accessible via the header avatar or `/admin/admin_use
 
 There is no separate approval workflow. To onboard someone:
 
-1. Create the admin via the CLI or `/admin/admin_users/new`.
-2. On the admin’s show page, click *Generate login link*. This hits `Admin::TokensController#create` and renders a copyable `/admin/session/tokens/<token>` URL.
-3. Share the link over a secure channel. The recipient visits the link, reviews their details, and clicks *Sign in* to consume the token.
+1. Create the admin with `/admin/admin_users/new`, or create them and print a link in one step with `bin/koi admin create`.
+2. On the admin’s show page, click *Create a sign-in link*. This hits `Admin::AdminUsers::InvitationsController#create`, records an invitation, and renders a copyable `/admin/session/invitations/<token>` URL.
+3. Share the link over a secure channel. The recipient visits the link, reviews their details, and clicks *Sign in* to use it.
 4. Once signed in, they add a passkey. Koi prompts them to create one if they don't have any yet.
 
-Tokens expire 30 minutes after generation or immediately after use. If a token expires before it is consumed, issue a new one from the same page or by running `bin/admin-login`.
+Links work once, for 2 hours. If a link stops working before it is used, make a new one from the same page or with `bin/koi admin invite EMAIL`.
 
 ## Recovering Access Without a Passkey
 
-Admins only sign in with a passkey, so an admin who has lost theirs needs a login link. Usually another admin generates one from the admin's show page. When nobody can, for example the site's only admin lost their passkey or every admin is locked out, the client asks Katalyst, and a Katalyst developer generates the link from a Rails console on the production app.
+Admins only sign in with a passkey, so an admin who has lost theirs needs a sign-in link. Usually another admin creates one from the admin's show page. When nobody can, for example the site's only admin lost their passkey or every admin is locked out, the client asks Katalyst, and a Katalyst developer makes the link with `bin/koi` on the production app.
 
 This is a break-glass step: the link signs in as that admin without a passkey. Before generating one:
 
 - **Confirm the request is genuine.** Check it with a contact at the client you already know, through a channel you already trust. Don't rely on the message that asked for the link: anyone can claim to be locked out.
 - **Confirm who should have access.** Generate the link for the person who will use it, not for a shared or departed admin's account.
 
-Then, on the production app, run `bin/admin-login person@example.com` if the app has the script from `koi-template`. Otherwise, in a Rails console:
+Then, on the production app (see [`bin/koi`](#binkoi) for running it on a server), print a link:
 
-```ruby
-admin = Admin::User.find_by!(email: "person@example.com")
-token = admin.generate_token_for(:sign_in)
-puts "https://example.com#{Rails.application.routes.url_helpers.admin_session_token_path(token)}"
+```sh
+bin/koi admin invite casey@example.com
 ```
 
-Replace `example.com` with the site's admin host. If the person has no admin account yet, create one first with `Admin::User.create!(name: "Full Name", email: "person@example.com")`.
+If the person has no admin account yet, create one and print their link instead:
 
-Archived admins can't use login links. Only restore an archived account if the client confirms it should have access again: `Admin::User.archived.find_by!(email: "person@example.com").restore!`.
+```sh
+bin/koi admin create -n "Casey Client" -e "casey@example.com"
+```
 
-Send the link to the person directly over a secure channel. It works once and expires after 30 minutes. When they open it and click *Sign in*:
+If the output is a path, prefix it with the site's admin host.
+
+Archived admins can't use sign-in links. Only restore an archived account if the client confirms it should have access again: `Admin::User.archived.find_by!(email: "casey@example.com").restore!`.
+
+Send the link to the person directly over a secure channel. It works once, until the time `bin/koi` printed. When they open it and click *Sign in*:
 
 - If they have no passkeys, Koi takes them straight to creating one.
 - If they still have passkeys registered, Koi signs them in without asking for a new one. Ask them to add a passkey from their profile, and remove the one they lost.
 
-Koi doesn't record links generated from the console. Note in the support ticket who asked, how you confirmed the request, and when you sent the link.
+Koi records the invitation but not who made it from the command line. Note in the support ticket who asked, how you confirmed the request, and when you sent the link.
 
 ## Automatic Login and Redirects in Development
 
@@ -138,20 +161,20 @@ With auto-login enabled, Koi tries to sign you in using the seeded email. If the
 
 - **Add a matching account first**:
   ```sh
-  bin/admin-adduser -n "Your Name" -e "#{ENV['USER']}@katalyst.com.au"
+  bin/koi admin create
   ```
-- **Or disable auto-login temporarily** by setting `Koi.configure { |config| config.authenticate_local_admins = false }` in `config/initializers/koi.rb` and restarting Rails. Re-enable it once emails are aligned.
+- **Or disable auto-login temporarily** by setting `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restarting Rails. Re-enable it once emails are aligned.
 
 ### Recovering if You’re Already Stuck
 
-1. Run `bin/admin-adduser -n "Your Name" -e "#{ENV['USER']}@katalyst.com.au"` to recreate the expected account.
+1. Run `bin/koi admin create` to recreate the expected account.
 2. Refresh `/admin`; auto-login should succeed again.
 3. Archive or rename the extra account only after adjusting auto-login behaviour.
 
 ## Additional Gotchas
 
 - **HTTPS for passkeys**: Browsers require HTTPS (or `localhost`) for WebAuthn. Use a reverse proxy such as `ngrok` when demonstrating passkeys over the public internet.
-- **Token longevity**: Login links expire after 30 minutes or once used. Automations that email links should warn recipients about the short window.
+- **Link lifetime**: Sign-in links work once, for 2 hours. Automations that email links should warn recipients about the short window.
 - **Archiving keeps passkeys**: Archiving does not purge passkeys. Restoring an admin reactivates those credentials; delete them explicitly if you need them revoked.
 
 ## Verification Checklist
@@ -160,6 +183,6 @@ Run these checkpoints before handing control to someone else:
 
 - `bin/rails runner 'puts Admin::User.count'` shows at least one active admin.
 - Visiting `/admin` in development signs you in automatically **or** shows *Sign in with a passkey* when auto-login is disabled.
-- `/admin/admin_users` lists your account, and the show page offers *Generate login link*.
+- `/admin/admin_users` lists your account, and the show page offers *Create a sign-in link*.
 - Clicking *New passkey* prompts the browser for a device (on HTTPS or localhost).
-- `bin/admin-adduser -e alternate@example.com` prints a usable magic-link URL.
+- `bin/koi admin create -n "Casey Client" -e "casey@example.com"` prints a sign-in link that signs you in.

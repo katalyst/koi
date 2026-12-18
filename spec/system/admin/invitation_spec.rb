@@ -16,16 +16,17 @@ RSpec.describe "admin/invites" do
 
     click_on "Create"
 
-    click_on "Generate login link"
+    click_on "Create a sign-in link"
 
-    expect(page).to have_css("input[type=text][value*=token]")
+    expect(page).to have_css("input[type=text][value*='/admin/session/invitations/']")
+    expect(page).to have_css("tbody tr", text: /#{admin.name}.*Works until/)
   end
 
   it "can accept an invitation" do
     admin = create(:admin)
-    token = admin.generate_token_for(:sign_in)
+    token = create(:admin_invitation, admin_user: admin).generate_token_for(:sign_in)
 
-    visit "admin/session/tokens/#{token}"
+    visit "admin/session/invitations/#{token}"
 
     expect(page).to have_text(/Welcome, #{admin.name}/)
 
@@ -36,9 +37,9 @@ RSpec.describe "admin/invites" do
 
   it "accepts an invitation, creates a passkey, and signs back in with it" do
     admin = create(:admin)
-    token = admin.generate_token_for(:sign_in)
+    token = create(:admin_invitation, admin_user: admin).generate_token_for(:sign_in)
 
-    visit admin_session_token_path(token)
+    visit admin_session_invitation_path(token)
     create_authenticator
 
     expect(page).to have_text("Welcome, #{admin.name}")

@@ -9,11 +9,13 @@ class CreateKoi6Schema < ActiveRecord::Migration[8.1]
     create_admin_credentials
     create_admin_sessions
     create_admin_device_authorizations
+    create_admin_invitations
     create_url_rewrites
     create_well_knowns
   end
 
   def down
+    drop_table :admin_invitations, if_exists: true
     drop_table :admin_device_authorizations, if_exists: true
     drop_table :admin_sessions, if_exists: true
     drop_table :admin_credentials, if_exists: true
@@ -110,6 +112,19 @@ class CreateKoi6Schema < ActiveRecord::Migration[8.1]
               unique: true, where: "device_code_digest IS NOT NULL", if_not_exists: true
     add_index :admin_device_authorizations, :user_code,
               unique: true, where: "user_code IS NOT NULL", if_not_exists: true
+  end
+
+  def create_admin_invitations
+    create_table :admin_invitations, if_not_exists: true do |t|
+      t.references :admin_user, null: false, index: false, foreign_key: { to_table: :admins }
+      t.references :created_by, index: false, foreign_key: { to_table: :admins }
+      t.datetime :expires_at, null: false
+      t.datetime :consumed_at
+      t.timestamps
+    end
+
+    add_index :admin_invitations, :admin_user_id, if_not_exists: true
+    add_index :admin_invitations, :created_by_id, if_not_exists: true
   end
 
   def create_url_rewrites

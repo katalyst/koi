@@ -24,10 +24,6 @@ en:
       well_known/content_type:
         text: "Plain text"
         json: "JSON"
-    errors:
-      models:
-        admin_user:
-          invalid: "Invalid login credentials"
   helpers:
     hint:
       default:
