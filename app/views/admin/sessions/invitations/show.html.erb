@@ -10,7 +10,7 @@
   <p>Welcome, <%= admin_user %>.</p>
   <p>Please sign in to continue.</p>
 
-  <%= form_with(url: admin_session_token_path(token), method: :patch) do |form| %>
+  <%= form_with(url: admin_session_invitation_path(token), method: :patch) do |form| %>
     <%= form.button("Sign in", type: :submit, class: "button") %>
   <% end %>
 <% end %>

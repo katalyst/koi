@@ -91,7 +91,7 @@ bin/admin-adduser -n "Casey Client" -e "casey@example.com"
 
 If the seed already created an account for your shell user, `bin/admin-adduser` exits early with a warning. In that case either pass `-e` to create a different user, or run `bin/admin-login <email>` to generate a fresh login link for the existing account. `user-management.md` covers additional workflows, including changing the seeded email and avoiding redirect loops during logout.
 
-The script prints either a full login URL or a relative `/admin/session/tokens/<token>` path; copy it into your browser to finish activation.
+The script prints either a full login URL or a relative `/admin/session/invitations/<token>` path; copy it into your browser to finish activation.
 
 **Verify**
 

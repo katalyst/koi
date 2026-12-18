@@ -65,7 +65,7 @@ Copy these scripts into existing apps or implement equivalent Rake tasks so onbo
 
 ```sh
 bin/admin-adduser -n "Test Admin" -e "test-admin@example.com"
-# paste the emitted /admin/session/tokens/... URL into a browser and confirm it signs you in
+# paste the emitted /admin/session/invitations/... URL into a browser and confirm it signs you in
 ```
 
 ### Admin UI Workflows
@@ -96,7 +96,7 @@ From an admin’s profile (accessible via the header avatar or `/admin/admin_use
 There is no separate approval workflow. To onboard someone:
 
 1. Create the admin via the CLI or `/admin/admin_users/new`.
-2. On the admin’s show page, click *Generate login link*. This hits `Admin::TokensController#create` and renders a copyable `/admin/session/tokens/<token>` URL.
+2. On the admin’s show page, click *Generate login link*. This hits `Admin::TokensController#create` and renders a copyable `/admin/session/invitations/<token>` URL.
 3. Share the link over a secure channel. The recipient visits the link, reviews their details, and clicks *Sign in* to consume the token.
 4. Once signed in, they add a passkey. Koi prompts them to create one if they don't have any yet.
 

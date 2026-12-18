@@ -15,8 +15,6 @@ module Admin
     validates :name, :email, presence: true
     validates :email, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
 
-    generates_token_for(:sign_in, expires_in: 30.minutes) { last_sign_in_at }
-
     has_many :credentials,
              class_name: "Admin::Credential",
              dependent:  :destroy,

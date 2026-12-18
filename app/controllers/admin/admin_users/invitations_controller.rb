@@ -3,14 +3,16 @@
 module Admin
   module AdminUsers
     # Generates a login link that signs in as the given admin user.
-    class TokensController < ApplicationController
+    class InvitationsController < ApplicationController
       before_action :requires_session_authentication!
       before_action :set_admin_user
 
       attr_reader :admin_user
 
       def create
-        render locals: { token: admin_user.generate_token_for(:sign_in) }
+        invitation = admin_user.invitations.create!(created_by: Koi::Current.admin_user)
+
+        render locals: { token: invitation.generate_token_for(:sign_in) }
       end
 
       private
