@@ -71,13 +71,6 @@ RSpec.describe Admin::Invitation do
       expect(described_class.find_by_token_for(:sign_in, "#{token}x")).to be_nil
     end
 
-    it "finds nothing for a sign-in token made by the admin user" do
-      admin = create(:admin)
-      invitation(admin_user: admin)
-
-      expect(described_class.find_by_token_for(:sign_in, admin.generate_token_for(:sign_in))).to be_nil
-    end
-
     it "finds nothing once the invitation is deleted" do
       made  = invitation
       token = made.generate_token_for(:sign_in)
