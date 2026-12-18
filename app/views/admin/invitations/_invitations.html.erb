@@ -1,0 +1,22 @@
+<%# locals: (admin_user:, collection: admin_user.invitations.includes(:created_by).order(created_at: :desc)) %>
+
+<%= tag.div(id: dom_id(admin_user, :invitations)) do %>
+  <%= table_with(collection:) do |row, invitation| %>
+    <% row.text(:created_by, label: "Made by") do |cell| %>
+      <%= cell.value || "Not recorded" %>
+    <% end %>
+    <% row.datetime(:created_at, label: "Made", format: :admin) %>
+    <% row.text(:status, label: "State") do %>
+      <% case invitation.status %>
+      <% when :usable %>
+        Works until <%= l(invitation.expires_at, format: :admin) %>
+      <% when :consumed %>
+        Used <%= l(invitation.consumed_at, format: :admin) %>
+      <% when :expired %>
+        Expired
+      <% when :ended %>
+        Ended: signed in another way
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
