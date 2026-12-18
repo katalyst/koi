@@ -9,6 +9,7 @@ inherit_mode:
 
 AllCops:
   Exclude:
+    - lib/install/bin/*
     - spec/dummy/bin/*
     - spec/dummy/config/**/*
     - spec/dummy/db/**/*

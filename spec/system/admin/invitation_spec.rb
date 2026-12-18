@@ -16,7 +16,7 @@ RSpec.describe "admin/invites" do
 
     click_on "Create"
 
-    click_on "Generate login link"
+    click_on "Create a sign-in link"
 
     expect(page).to have_css("input[type=text][value*='/admin/session/invitations/']")
   end

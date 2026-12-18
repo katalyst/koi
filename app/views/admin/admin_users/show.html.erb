@@ -27,5 +27,5 @@
 <% end %>
 
 <% unless admin_user.archived? %>
-  <%= button_to "Generate login link", admin_admin_user_invitations_path(admin_user), class: "button", form: { id: "invite" } %>
+  <%= button_to "Create a sign-in link", admin_admin_user_invitations_path(admin_user), class: "button", form: { id: "invite" } %>
 <% end %>
