@@ -7,7 +7,8 @@ Changes in Koi 6 that were not announced as deprecations in Koi 5.14, or that de
 ## Preflight checklist
 
 - Upgrade to the latest Koi 5.14.x before upgrading to Koi 6, and resolve its deprecation warnings.
-- Install Koi's migrations with `bin/rails koi:install:migrations` and run them with `bin/rails db:migrate`.
+- Install Koi with `bin/rails koi:install`, which copies Koi's migrations and writes `bin/koi`, then run the migrations
+  with `bin/rails db:migrate`.
 - Create a baseline checkpoint commit.
 - Take a database backup before deploying. The upgrade migration drops columns, so restoring the backup is the only
   way back to Koi 5.14.
@@ -19,9 +20,11 @@ Changes in Koi 6 that were not announced as deprecations in Koi 5.14, or that de
 Koi 6 replaces Koi 5's migrations with a single migration, `CreateKoi6Schema`. Install it after upgrading the gem:
 
 ```sh
-bin/rails koi:install:migrations
+bin/rails koi:install
 bin/rails db:migrate
 ```
+
+`koi:install` copies Koi's migrations and writes `bin/koi`. Commit both.
 
 The migration upgrades a database at the Koi 5.14 schema to the Koi 6 schema, and builds the Koi 6 schema on a new
 install. Apps that squashed some Koi migrations away upgrade the same way, and the install task no longer copies removed
@@ -118,22 +121,22 @@ Before deploying, find admins who have no passkey, because they can't sign in af
 bin/rails runner 'puts Admin::User.where.missing(:credentials).pluck(:email)'
 ```
 
-After the upgrade, another admin can generate a login link for each of them from their admin user page, and they add
-a passkey when they sign in. If no admin can sign in, generate a link from the Rails console, as described in
-[Recovering Access Without a Passkey](user-management.md#recovering-access-without-a-passkey). Login links issued
-before the upgrade stop working.
+After the upgrade, another admin can create a sign-in link for each of them from their admin user page, and they add
+a passkey when they sign in. If no admin can sign in, run `bin/koi admin invite EMAIL` on the server, as described in
+[Recovering Access Without a Passkey](user-management.md#recovering-access-without-a-passkey).
 
-Login links now use the `:sign_in` token purpose instead of `:password_reset`, so the `bin/admin-reset` and
-`bin/admin-adduser` scripts copied from koi-template fail on Koi 6. Replace them with koi-template's current versions:
-`bin/admin-login`, which replaces `bin/admin-reset`, and `bin/admin-adduser`.
+Sign-in links are now recorded as `Admin::Invitation`s. Links issued before the upgrade stop working.
+
+Delete `bin/admin-reset` and `bin/admin-adduser`, copied from koi-template. They don't work on Koi 6.
+Use `bin/koi admin invite EMAIL` to print a link for an existing admin, and `bin/koi admin create -n NAME -e EMAIL` to
+create an admin and print their first link.
 
 `CreateKoi6Schema` drops the `admins.password_digest` and `admins.otp_secret` columns, deleting admins' password hashes
 and MFA secrets.
 
 `Koi::Model::OTP` is removed, and Koi no longer depends on `bcrypt`, `rotp` or `rqrcode`. Add them to your Gemfile if
 your app uses them directly, for example `bcrypt` for `has_secure_password` on your own models. Remove `password` and
-`otp_secret` from admin factories, and replace `generate_token_for(:password_reset)` with
-`generate_token_for(:sign_in)`. Koi no longer registers `MFA` and `OTP` as inflection acronyms, so define them in your
+`otp_secret` from admin factories. Koi no longer registers `MFA` and `OTP` as inflection acronyms, so define them in your
 app's `config/initializers/inflections.rb` if your constant names rely on them.
 
 ### Pagination
@@ -144,6 +147,7 @@ included the module for keyboard page shortcuts can drop it.
 ## Done criteria
 
 - No references to removed features.
+- `bin/koi` is committed, and `bin/admin-reset` and `bin/admin-adduser` are deleted.
 - No routes match `/admin` outside `/admin/`.
 - `spec/rails_helper.rb` requires `koi/rspec`, and the koi-template admin spec support files are deleted.
 - Full suite passes on Koi 6.

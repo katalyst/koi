@@ -63,10 +63,10 @@ bin/setup
 
 ```sh
 bin/rails db:version     # prints the latest schema version
-sqlite3 db/development.sqlite3 '.tables'  # shows koi_* tables among others
+sqlite3 db/development.sqlite3 '.tables'  # lists Koi's tables among others
 ```
 
-Seeing tables such as `admin_users`, `koi_menu_items`, and `url_rewrites` confirms migrations ran.
+Seeing tables such as `admins`, `admin_credentials`, and `url_rewrites` confirms migrations ran.
 
 ### 3. Seed Koi defaults and create an admin user
 
@@ -76,27 +76,27 @@ The template already appends `Koi::Engine.load_seed` to `db/seeds.rb`. Run the s
 bin/rails db:seed
 ```
 
-Create a working admin account with the helper script:
+Create a working admin account with `bin/koi`:
 
 ```sh
-bin/admin-adduser
+bin/koi admin create
 ```
 
-- **Katalyst employees**: when you run the script in an environment where `Rails.env.local?` returns true (the common local setup in Katalyst projects) and your Unix account exposes a full name, the script uses `<your-unix-user>@katalyst.com.au` automatically.
-- **Explicit creation**: supply flags if the defaults are missing or you are onboarding a client.
+- **Katalyst employees**: in development, with no options, `bin/koi admin create` creates `<your-login-name>@katalyst.com.au` with your account's full name.
+- **Explicit creation**: pass a name and email when you are onboarding someone else.
 
 ```sh
-bin/admin-adduser -n "Casey Client" -e "casey@example.com"
+bin/koi admin create -n "Casey Client" -e "casey@example.com"
 ```
 
-If the seed already created an account for your shell user, `bin/admin-adduser` exits early with a warning. In that case either pass `-e` to create a different user, or run `bin/admin-login <email>` to generate a fresh login link for the existing account. `user-management.md` covers additional workflows, including changing the seeded email and avoiding redirect loops during logout.
+If the seed already created your account, `bin/koi admin create` fails because the admin exists. Run `bin/koi admin invite <email>` to print a sign-in link for the existing account instead. `user-management.md` covers `bin/koi` and additional workflows, including changing the seeded email and avoiding redirect loops during logout.
 
-The script prints either a full login URL or a relative `/admin/session/invitations/<token>` path; copy it into your browser to finish activation.
+`bin/koi` prints either a full sign-in link or a `/admin/session/invitations/<token>` path; open it in your browser to sign in and add a passkey.
 
 **Verify**
 
-- `Admin::User.count` should be ≥ 1: `bin/rails runner 'puts Admin::User.count'`.
-- A login URL or path appears in the script output.
+- `bin/koi admin list` shows at least one admin.
+- A sign-in link (URL or path) appears in the output.
 
 ### 4. Start the application and confirm the UI
 
@@ -111,7 +111,7 @@ Visit these URLs in your browser:
 - `https://localhost/` – shows the scaffolded homepage from the template.
 - `https://localhost/admin` – loads the Koi admin shell.
 
-Log in using the credentials or token from the previous step. In development, `Koi.config.authenticate_local_admins` signs you in automatically when an `Admin::User` exists with your shell email. Disable this behaviour by adding `Koi.configure { |c| c.authenticate_local_admins = false }` in `config/initializers/koi.rb` if you need to exercise the full login flow.
+Sign in with the sign-in link from the previous step. In development, `Koi.config.authenticate_local_admins` signs you in automatically when an `Admin::User` exists with your shell email. To exercise the full sign-in flow, disable it by setting `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restarting Rails.
 
 **Verify**
 
@@ -169,7 +169,7 @@ The command should report versions without raising load errors.
 Run the engine installers and generators from your app root:
 
 ```sh
-bin/rails koi:install:migrations
+bin/rails koi:install
 bin/rails db:migrate
 bin/rails g koi:admin_route
 ```
@@ -200,26 +200,24 @@ Append the engine seeds so core data (default admin, cache tools, well-known ent
 Koi::Engine.load_seed
 ```
 
-Then run the seeds and create an admin user suitable for your environment. Admins sign in with a passkey, so print a login link for the new admin to sign in with and add one:
+Then run the seeds and create an admin for each person who manages the site, never a shared account. Admins sign in with a passkey, so `bin/koi` prints a sign-in link for the new admin to sign in with and add one:
 
 ```sh
 bin/rails db:seed
-bin/rails runner "admin = Admin::User.find_or_create_by!(email: 'admin@example.com') { |a| a.name = 'Admin' }; puts Rails.application.routes.url_helpers.admin_session_token_url(admin.generate_token_for(:sign_in), host: 'localhost', protocol: 'https')"
+bin/koi admin create -n "Casey Client" -e "casey@example.com"
 ```
-
-For employee-specific accounts, reuse the helper from the template by copying `bin/admin-adduser` into your project or building an equivalent Rake task.
 
 **Verify**
 
 ```sh
-bin/rails runner 'puts Admin::User.pluck(:email)'
+bin/koi admin list
 ```
 
 Confirm the expected email(s) appear.
 
 ### 4. Boot the app and validate the admin shell
 
-Start the server (`bin/dev` or `bin/rails server`), visit `/admin`, and complete a login with the credentials you created.
+Start the server (`bin/dev` or `bin/rails server`), visit `/admin`, and sign in with the sign-in link `bin/koi` printed.
 
 **Verify**
 
@@ -239,16 +237,15 @@ Confirm the suite passes; investigate any failures related to fixtures or authen
 ## Verification Checklist
 
 - `bin/rails about` succeeds.
-- `bin/rails db:version` reports the latest migration and SQLite tables include `admin_users`.
-- You can create an admin with `bin/admin-adduser`, or generate a login link for an existing admin with `bin/admin-login`.
+- `bin/rails db:version` reports the latest migration and SQLite tables include `admins`.
+- You can create an admin with `bin/koi admin create`, or print a sign-in link for an existing admin with `bin/koi admin invite <email>`.
 - Visiting `/admin` in the browser presents the Koi UI and allows navigation between default sections.
 - `bundle exec rspec` (or your equivalent test command) finishes with `0 failures`.
 
 ## Troubleshooting
 
-- **`bin/admin-adduser` exits early:** Pass `-n` and `-e` explicitly; some shells (especially Linux) do not support `id -F` for deriving your full name.
-- **Login token prints as a relative path:** Prefix it with `https://localhost` in development. Configure `Rails.application.routes.default_url_options = { host: "localhost", protocol: "https" }` for a persistent fix.
-- **Auto-login hides the sign-in form:** Temporarily disable `Koi.config.authenticate_local_admins` in the initializer to test credentials manually.
+- **Sign-in link prints as a path:** Prefix it with `https://localhost` in development. Configure `Rails.application.routes.default_url_options = { host: "localhost", protocol: "https" }` for a persistent fix.
+- **Auto-login hides the sign-in form:** Set `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restart Rails to test the sign-in flow manually.
 - **Missing migrations or tables:** Re-run `bin/rails db:prepare` followed by `bin/rails db:migrate`. If you added Koi to an existing app, ensure fixtures/factories load `Admin::User` records as needed for specs.
 
 With these steps finished you have a reproducible workflow for standing up Koi locally—either via the purpose-built template or by hand—complete with an admin account, a browsable UI, and passing tests.

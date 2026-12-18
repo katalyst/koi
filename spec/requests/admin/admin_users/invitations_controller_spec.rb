@@ -51,7 +51,7 @@ RSpec.describe Admin::AdminUsers::InvitationsController do
         expect(response).to have_http_status(:forbidden)
       end
 
-      it "does not render a login link" do
+      it "does not render a sign-in link" do
         post(admin_admin_user_invitations_path(admin), headers:, as: :turbo_stream)
 
         expect(response.body).not_to include("/admin/session/invitations/")

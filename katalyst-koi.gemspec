@@ -13,7 +13,7 @@ Gem::Specification.new do |s|
   s.required_ruby_version = ">= 4.0"
 
   s.files = Dir["{app,config,db,lib}/**/*", "spec/factories/**/*", "MIT-LICENSE", "README.md"]
-              .grep_v(%r{^lib/tasks})
+              .grep_v(%r{^lib/tasks/(?!koi\.rake$)})
 
   s.metadata["rubygems_mfa_required"] = "true"
 
