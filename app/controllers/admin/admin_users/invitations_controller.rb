@@ -12,13 +12,15 @@ module Admin
       def create
         invitation = admin_user.invitations.create!(created_by: Koi::Current.admin_user)
 
-        render locals: { token: invitation.generate_token_for(:sign_in) }
+        render locals: { admin_user:, token: invitation.generate_token_for(:sign_in) }
       end
 
       private
 
       def set_admin_user
-        @admin_user = Admin::User.find(params.expect(:admin_user_id))
+        @admin_user = Admin::User.with_archived.find(params.expect(:admin_user_id))
+
+        head(:not_found) unless admin_user.can_sign_in?
       end
     end
   end

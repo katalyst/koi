@@ -1,4 +1,4 @@
-<%# locals: (token:) %>
+<%# locals: (admin_user:, token:) %>
 
 <%= turbo_stream.replace "invite" do %>
   <div class="action copy-to-clipboard govuk-input__wrapper" data-controller="clipboard" data-clipboard-supported-class="clipboard--supported">
@@ -8,4 +8,8 @@
     </button>
     <div class="copy-to-clipboard-feedback" role="status">Link copied to your clipboard!</div>
   </div>
+<% end %>
+
+<%= turbo_stream.replace(dom_id(admin_user, :invitations)) do %>
+  <%= render("admin/invitations/invitations", admin_user:) %>
 <% end %>

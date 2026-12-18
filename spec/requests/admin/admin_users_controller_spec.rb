@@ -98,6 +98,15 @@ RSpec.describe Admin::AdminUsersController do
       expect(response).to have_http_status(:success)
     end
 
+    it "lists the admin's sign-in links" do
+      create(:admin_invitation, admin_user:, created_by: create(:admin, name: "Alice Sender"))
+
+      action
+
+      list = ActionView::RecordIdentifier.dom_id(admin_user, :invitations)
+      expect(response.parsed_body).to have_css("##{list} tbody tr", text: "Alice Sender")
+    end
+
     it_behaves_like "with admin bearer token" do
       it "fails with an authentication error" do
         get(admin_admin_user_path(admin_user), headers:)
