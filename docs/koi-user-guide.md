@@ -30,7 +30,7 @@ Follow the dedicated setup playbook when bootstrapping or retrofitting an app—
 At a glance, a fresh project typically involves:
 
 1. Creating/bootstrapping a Rails app (the `koi-template` handles most defaults).
-2. Installing Koi with `bin/rails koi:install` (Koi's migrations and `bin/koi`) and running migrations.
+2. Installing Koi with `bin/rails koi:install` (Koi's migrations, `bin/koi` and the housekeeping schedule in `config/recurring.yml`) and running migrations.
 3. Generating `config/routes/admin.rb` and `config/initializers/koi.rb` via `bin/rails g koi:admin_route`.
 4. Seeding an initial `Admin::User` and ensuring Koi assets are referenced.
 5. Starting the server and visiting `/admin` to confirm the shell loads.

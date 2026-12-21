@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe Admin::BackgroundJobsController do
   let(:admin) { create(:admin) }
-  let(:active_job) { Admin::DeviceAuthorizationsCleanupJob.new }
+  let(:active_job) { Koi::HousekeepingJob.new }
   let(:solid_job) { SolidQueue::Job.enqueue(active_job) }
   let(:background_job) { BackgroundJob.new(solid_job) }
 
@@ -22,7 +22,7 @@ RSpec.describe Admin::BackgroundJobsController do
 
     it "sorts by scheduled time by default" do
       first  = solid_job
-      second = SolidQueue::Job.enqueue(Admin::DeviceAuthorizationsCleanupJob.new)
+      second = SolidQueue::Job.enqueue(Koi::HousekeepingJob.new)
       first.update!(scheduled_at: 1.hour.ago)
       second.update!(scheduled_at: Time.current)
 
@@ -47,7 +47,7 @@ RSpec.describe Admin::BackgroundJobsController do
 
     it "sorts by finished time by default" do
       first  = solid_job
-      second = SolidQueue::Job.enqueue(Admin::DeviceAuthorizationsCleanupJob.new)
+      second = SolidQueue::Job.enqueue(Koi::HousekeepingJob.new)
       first.update!(finished_at: 1.hour.ago)
       second.update!(finished_at: Time.current)
 
@@ -72,7 +72,7 @@ RSpec.describe Admin::BackgroundJobsController do
 
     it "sorts by last failed time by default" do
       first  = solid_job
-      second = SolidQueue::Job.enqueue(Admin::DeviceAuthorizationsCleanupJob.new)
+      second = SolidQueue::Job.enqueue(Koi::HousekeepingJob.new)
       SolidQueue::FailedExecution.create!(job: second, exception: StandardError.new("boom"))
       first.update!(updated_at: 1.hour.ago)
       second.update!(updated_at: Time.current)

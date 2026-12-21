@@ -174,6 +174,8 @@ bin/rails db:migrate
 bin/rails g koi:admin_route
 ```
 
+- `koi:install` copies Koi's migrations, writes `bin/koi` and schedules `Koi::HousekeepingJob` daily in
+  `config/recurring.yml`. Without that file it schedules nothing and says so; schedule the job daily yourself.
 - Add `draw(:admin)` to `config/routes.rb` if the generator did not append it:
   ```ruby
   Rails.application.routes.draw do

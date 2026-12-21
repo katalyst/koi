@@ -75,6 +75,86 @@ RSpec.describe "koi:install" do # rubocop:disable RSpec/DescribeClass
     expect(output).to match(/identical\s+bin\/koi/)
   end
 
+  describe "scheduling Koi's housekeeping" do
+    let(:recurring) { app_root.join("config/recurring.yml") }
+
+    def schedule(yaml)
+      recurring.dirname.mkpath
+      recurring.write(yaml)
+    end
+
+    def tasks(env)
+      YAML.load(recurring.read, aliases: true).fetch(env)
+    end
+
+    it "adds the housekeeping job to the first environment, which the others share" do
+      schedule(<<~YAML)
+        production: &production
+          clear_solid_queue_finished_jobs:
+            command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+            schedule: every hour at minute 12
+
+        staging:
+          <<: *production
+      YAML
+
+      install
+
+      expect(recurring.read).to eq(<<~YAML)
+        production: &production
+          koi_housekeeping:
+            class: Koi::HousekeepingJob
+            schedule: every day at 2am
+          clear_solid_queue_finished_jobs:
+            command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+            schedule: every hour at minute 12
+
+        staging:
+          <<: *production
+      YAML
+    end
+
+    it "skips comments before the first environment" do
+      schedule(<<~YAML)
+        # examples:
+        #   periodic_cleanup:
+        #     class: CleanSoftDeletedRecordsJob
+
+        production:
+          clear_solid_queue_finished_jobs:
+            command: "SolidQueue::Job.clear_finished_in_batches"
+            schedule: every hour at minute 12
+      YAML
+
+      install
+
+      expect(tasks("production").keys).to eq(%w[koi_housekeeping clear_solid_queue_finished_jobs])
+    end
+
+    it "changes nothing when run again", :aggregate_failures do
+      schedule(<<~YAML)
+        production:
+          clear_solid_queue_finished_jobs:
+            command: "SolidQueue::Job.clear_finished_in_batches"
+            schedule: every hour at minute 12
+      YAML
+      install
+      scheduled = recurring.read
+
+      output = install
+
+      expect(recurring.read).to eq(scheduled)
+      expect(output).to match(/identical\s+config\/recurring\.yml/)
+    end
+
+    it "leaves an app without config/recurring.yml unscheduled, and says so", :aggregate_failures do
+      output = install
+
+      expect(recurring).not_to exist
+      expect(output).to include("Koi::HousekeepingJob")
+    end
+  end
+
   it "ships in the gem" do
     gemspec = Gem::Specification.load(Koi::Engine.root.join("katalyst-koi.gemspec").to_s)
 

@@ -8,13 +8,13 @@ RSpec.describe RecurringTask do
 
     let(:task) do
       SolidQueue::RecurringTask.create!(
-        key:        "device_authorizations_cleanup",
-        class_name: "Admin::DeviceAuthorizationsCleanupJob",
+        key:        "koi_housekeeping",
+        class_name: "Koi::HousekeepingJob",
         schedule:   "* * * * *",
         arguments:  [],
       )
     end
-    let(:query) { "DEVICEAUTHORIZATIONS" }
+    let(:query) { "HOUSEKEEPING" }
 
     it "searches class_name case-insensitively" do
       expect(results).to include(task)

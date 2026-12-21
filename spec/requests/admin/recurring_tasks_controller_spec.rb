@@ -6,8 +6,8 @@ RSpec.describe Admin::RecurringTasksController do
   let(:admin) { create(:admin) }
   let(:task) do
     SolidQueue::RecurringTask.create!(
-      key:        "device_authorizations_cleanup",
-      class_name: "Admin::DeviceAuthorizationsCleanupJob",
+      key:        "koi_housekeeping",
+      class_name: "Koi::HousekeepingJob",
       schedule:   "* * * * *",
       arguments:  [],
     )
@@ -53,7 +53,7 @@ RSpec.describe Admin::RecurringTasksController do
     end
 
     it "enqueues the task" do
-      expect { action }.to have_enqueued_job(Admin::DeviceAuthorizationsCleanupJob)
+      expect { action }.to have_enqueued_job(Koi::HousekeepingJob)
     end
   end
 end
