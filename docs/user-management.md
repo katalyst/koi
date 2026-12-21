@@ -24,6 +24,7 @@ A sign-in link signs in as one admin without a passkey. Each link is an `Admin::
 - **Works once.** Signing in with it marks the invitation used.
 - **Ends when the admin signs in another way**, for example with a passkey, after the link was made.
 - **Doesn't work for archived admins.**
+- **Is kept 30 days.** `Koi::HousekeepingJob` deletes older records, so the admin user page and profile list only the last 30 days of links.
 
 Opening a link that no longer works redirects to the sign-in page with an error. Make links from the admin user page's *Create a sign-in link* button, which records the admin who made it, or with `bin/koi admin invite` (see [`bin/koi`](#binkoi)). Use them to invite new admins or when someone loses access to their passkey (see [Recovering Access Without a Passkey](#recovering-access-without-a-passkey)). Koi shows the link; projects are responsible for delivering it (email, chat, etc.).
 
