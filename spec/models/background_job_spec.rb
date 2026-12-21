@@ -6,8 +6,8 @@ RSpec.describe BackgroundJob do
   describe ".admin_search" do
     subject(:results) { described_class.states[:pending].admin_search(query) }
 
-    let(:job) { SolidQueue::Job.enqueue(Admin::DeviceAuthorizationsCleanupJob.new) }
-    let(:query) { "deviceauthorizations" }
+    let(:job) { SolidQueue::Job.enqueue(Koi::HousekeepingJob.new) }
+    let(:query) { "housekeeping" }
 
     it "searches class names case-insensitively" do
       expect(results).to include(job)

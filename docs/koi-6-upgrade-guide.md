@@ -7,8 +7,9 @@ Changes in Koi 6 that were not announced as deprecations in Koi 5.14, or that de
 ## Preflight checklist
 
 - Upgrade to the latest Koi 5.14.x before upgrading to Koi 6, and resolve its deprecation warnings.
-- Install Koi with `bin/rails koi:install`, which copies Koi's migrations and writes `bin/koi`, then run the migrations
-  with `bin/rails db:migrate`.
+- Install Koi with `bin/rails koi:install`, which copies Koi's migrations, writes `bin/koi` and schedules Koi's
+  housekeeping, then run the migrations with `bin/rails db:migrate`.
+- Delete `Admin::DeviceAuthorizationsCleanupJob` from every recurring schedule (see [Housekeeping](#housekeeping)).
 - Create a baseline checkpoint commit.
 - Take a database backup before deploying. The upgrade migration drops columns, so restoring the backup is the only
   way back to Koi 5.14.
@@ -24,7 +25,7 @@ bin/rails koi:install
 bin/rails db:migrate
 ```
 
-`koi:install` copies Koi's migrations and writes `bin/koi`. Commit both.
+`koi:install` copies Koi's migrations, writes `bin/koi` and schedules Koi's housekeeping (see below). Commit all three.
 
 The migration upgrades a database at the Koi 5.14 schema to the Koi 6 schema, and builds the Koi 6 schema on a new
 install. Apps that squashed some Koi migrations away upgrade the same way, and the install task no longer copies removed
@@ -40,6 +41,21 @@ the Koi 5.14 code.
 Do not roll the upgrade back with `db:rollback`. Rolling back `CreateKoi6Schema` removes Koi: it drops every Koi table
 and its data, including admins and their passkeys, and does not restore the Koi 5.14 schema. On PostgreSQL, if any of
 your app's tables have a foreign key to `admins`, the rollback fails and changes nothing.
+
+### Housekeeping
+
+Koi 6 removes `Admin::DeviceAuthorizationsCleanupJob`; `Koi::HousekeepingJob` replaces it. Delete the old job's entry
+from every recurring schedule before deploying: Solid Queue will not start while a recurring task names a missing class,
+so no background jobs run.
+
+`koi:install` adds a `koi_housekeeping` entry to `config/recurring.yml` that runs `Koi::HousekeepingJob` every day at
+2am, or says so if the app has no `config/recurring.yml`.
+
+This should print nothing:
+
+```sh
+grep -rn DeviceAuthorizationsCleanupJob config
+```
 
 ### Admin authentication
 
