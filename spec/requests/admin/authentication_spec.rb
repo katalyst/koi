@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "admin authentication" do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "GET /admin/dashboard" do
     def action = get "/admin/dashboard"
 
@@ -28,6 +30,30 @@ RSpec.describe "admin authentication" do
         expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
         expect(cookies[:admin_session_id]).to be_blank
       end
+    end
+
+    it "redirects sessions unused for more than 30 days to sign in", :aggregate_failures do
+      sign_in_admin
+      travel 31.days
+
+      action
+
+      expect(response).to have_http_status(:see_other).and(redirect_to("/admin/session/new"))
+      expect(cookies[:admin_session_id]).to be_blank
+    end
+
+    it "records that a session was used" do
+      admin = sign_in_admin
+      travel 2.hours
+
+      expect { action }.to(change { admin.sessions.sole.updated_at }.to(be_within(1.minute).of(Time.current)))
+    end
+
+    it "records use at most once an hour" do
+      admin = sign_in_admin
+      travel 30.minutes
+
+      expect { action }.not_to(change { admin.sessions.sole.updated_at })
     end
 
     context "with a bearer token" do

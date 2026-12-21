@@ -75,7 +75,7 @@ module Koi
       end
 
       def find_admin_session(session_id:)
-        Admin::Session.find_by(id: session_id)
+        Admin::Session.resume(session_id)
       end
 
       def unauthorized_response(request)

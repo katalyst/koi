@@ -33,7 +33,7 @@ module Koi
 
       # @return [Admin::Session, nil]
       def find_admin_session_by_cookie
-        Admin::Session.find_by(id: cookies.signed[:admin_session_id]) if cookies.signed[:admin_session_id]
+        Admin::Session.resume(cookies.signed[:admin_session_id]) if cookies.signed[:admin_session_id]
       end
 
       module Test
