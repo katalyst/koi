@@ -44,9 +44,9 @@ your app's tables have a foreign key to `admins`, the rollback fails and changes
 
 ### Housekeeping
 
-Koi 6 removes `Admin::DeviceAuthorizationsCleanupJob`; `Koi::HousekeepingJob` replaces it. Delete the old job's entry
-from every recurring schedule before deploying: Solid Queue will not start while a recurring task names a missing class,
-so no background jobs run.
+Koi 6 removes `Admin::DeviceAuthorizationsCleanupJob`; `Koi::HousekeepingJob` replaces it, deleting device
+authorizations and sign-in links made more than 30 days ago. Delete the old job's entry from every recurring schedule
+before deploying: Solid Queue will not start while a recurring task names a missing class, so no background jobs run.
 
 `koi:install` adds a `koi_housekeeping` entry to `config/recurring.yml` that runs `Koi::HousekeepingJob` every day at
 2am, or says so if the app has no `config/recurring.yml`.
