@@ -89,14 +89,14 @@ bin/koi admin create
 bin/koi admin create -n "Casey Client" -e "casey@example.com"
 ```
 
-If the seed already created your account, `bin/koi admin create` fails because the admin exists. Run `bin/koi admin invite <email>` to print a sign-in link for the existing account instead. `user-management.md` covers `bin/koi` and additional workflows, including changing the seeded email and avoiding redirect loops during logout.
+If the seed already created your account, `bin/koi admin create` fails because the admin exists. Run `bin/koi admin invite <email>` to print an invitation link for the existing account instead. `user-management.md` covers `bin/koi` and additional workflows, including changing the seeded email and avoiding redirect loops during logout.
 
-`bin/koi` prints either a full sign-in link or a `/admin/session/invitations/<token>` path; open it in your browser to sign in and add a passkey.
+`bin/koi` prints either a full invitation link or a `/admin/session/invitations/<token>` path; open it in your browser to sign in and add a passkey.
 
 **Verify**
 
 - `bin/koi admin list` shows at least one admin.
-- A sign-in link (URL or path) appears in the output.
+- An invitation link (URL or path) appears in the output.
 
 ### 4. Start the application and confirm the UI
 
@@ -111,7 +111,7 @@ Visit these URLs in your browser:
 - `https://localhost/` – shows the scaffolded homepage from the template.
 - `https://localhost/admin` – loads the Koi admin shell.
 
-Sign in with the sign-in link from the previous step. In development, `Koi.config.authenticate_local_admins` signs you in automatically when an `Admin::User` exists with your shell email. To exercise the full sign-in flow, disable it by setting `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restarting Rails.
+Sign in with the invitation link from the previous step. In development, `Koi.config.authenticate_local_admins` signs you in automatically when an `Admin::User` exists with your shell email. To exercise the full sign-in flow, disable it by setting `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restarting Rails.
 
 **Verify**
 
@@ -202,7 +202,7 @@ Append the engine seeds so core data (default admin, cache tools, well-known ent
 Koi::Engine.load_seed
 ```
 
-Then run the seeds and create an admin for each person who manages the site, never a shared account. Admins sign in with a passkey, so `bin/koi` prints a sign-in link for the new admin to sign in with and add one:
+Then run the seeds and create an admin for each person who manages the site, never a shared account. Admins sign in with a passkey, so `bin/koi` prints an invitation link for the new admin to sign in with and add one:
 
 ```sh
 bin/rails db:seed
@@ -219,7 +219,7 @@ Confirm the expected email(s) appear.
 
 ### 4. Boot the app and validate the admin shell
 
-Start the server (`bin/dev` or `bin/rails server`), visit `/admin`, and sign in with the sign-in link `bin/koi` printed.
+Start the server (`bin/dev` or `bin/rails server`), visit `/admin`, and sign in with the invitation link `bin/koi` printed.
 
 **Verify**
 
@@ -240,13 +240,13 @@ Confirm the suite passes; investigate any failures related to fixtures or authen
 
 - `bin/rails about` succeeds.
 - `bin/rails db:version` reports the latest migration and SQLite tables include `admins`.
-- You can create an admin with `bin/koi admin create`, or print a sign-in link for an existing admin with `bin/koi admin invite <email>`.
+- You can create an admin with `bin/koi admin create`, or print an invitation link for an existing admin with `bin/koi admin invite <email>`.
 - Visiting `/admin` in the browser presents the Koi UI and allows navigation between default sections.
 - `bundle exec rspec` (or your equivalent test command) finishes with `0 failures`.
 
 ## Troubleshooting
 
-- **Sign-in link prints as a path:** Prefix it with `https://localhost` in development. Configure `Rails.application.routes.default_url_options = { host: "localhost", protocol: "https" }` for a persistent fix.
+- **Invitation link prints as a path:** Prefix it with `https://localhost` in development. Configure `Rails.application.routes.default_url_options = { host: "localhost", protocol: "https" }` for a persistent fix.
 - **Auto-login hides the sign-in form:** Set `authenticate_local_admins: false` under `development:` in `config/koi.yml` and restart Rails to test the sign-in flow manually.
 - **Missing migrations or tables:** Re-run `bin/rails db:prepare` followed by `bin/rails db:migrate`. If you added Koi to an existing app, ensure fixtures/factories load `Admin::User` records as needed for specs.
 

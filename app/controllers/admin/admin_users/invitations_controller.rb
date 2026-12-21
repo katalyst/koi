@@ -2,7 +2,7 @@
 
 module Admin
   module AdminUsers
-    # Generates a sign-in link that signs in as the given admin user.
+    # Generates an invitation link that signs in as the given admin user.
     class InvitationsController < ApplicationController
       before_action :requires_session_authentication!
       before_action :set_admin_user

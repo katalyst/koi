@@ -17,13 +17,19 @@ RSpec.describe Admin::ProfilesController do
       expect(response).to have_http_status(:success)
     end
 
-    it "lists the signed-in admin's sign-in links" do
+    it "lists the signed-in admin's invitation links" do
       create(:admin_invitation, admin_user: admin, created_by: create(:admin, name: "Alice Sender"))
 
       action
 
       list = ActionView::RecordIdentifier.dom_id(admin, :invitations)
       expect(response.parsed_body).to have_css("##{list} tbody tr", text: "Alice Sender")
+    end
+
+    it "heads the list of links as invitation links" do
+      action
+
+      expect(response.parsed_body).to have_css("h3", text: "Invitation links")
     end
 
     it_behaves_like "with admin bearer token" do

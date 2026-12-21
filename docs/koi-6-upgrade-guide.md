@@ -45,7 +45,7 @@ your app's tables have a foreign key to `admins`, the rollback fails and changes
 ### Housekeeping
 
 Koi 6 removes `Admin::DeviceAuthorizationsCleanupJob`; `Koi::HousekeepingJob` replaces it, deleting device
-authorizations and sign-in links made more than 30 days ago. Delete the old job's entry from every recurring schedule
+authorizations and invitation links made more than 30 days ago. Delete the old job's entry from every recurring schedule
 before deploying: Solid Queue will not start while a recurring task names a missing class, so no background jobs run.
 
 `koi:install` adds a `koi_housekeeping` entry to `config/recurring.yml` that runs `Koi::HousekeepingJob` every day at
@@ -137,11 +137,11 @@ Before deploying, find admins who have no passkey, because they can't sign in af
 bin/rails runner 'puts Admin::User.where.missing(:credentials).pluck(:email)'
 ```
 
-After the upgrade, another admin can create a sign-in link for each of them from their admin user page, and they add
+After the upgrade, another admin can create an invitation link for each of them from their admin user page, and they add
 a passkey when they sign in. If no admin can sign in, run `bin/koi admin invite EMAIL` on the server, as described in
 [Recovering Access Without a Passkey](user-management.md#recovering-access-without-a-passkey).
 
-Sign-in links are now recorded as `Admin::Invitation`s. Links issued before the upgrade stop working.
+Invitation links are now recorded as `Admin::Invitation`s. Links issued before the upgrade stop working.
 
 Delete `bin/admin-reset` and `bin/admin-adduser`, copied from koi-template. They don't work on Koi 6.
 Use `bin/koi admin invite EMAIL` to print a link for an existing admin, and `bin/koi admin create -n NAME -e EMAIL` to

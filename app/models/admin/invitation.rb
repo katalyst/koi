@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  # A sign-in link made for an admin. The link carries a signed token naming the invitation; whether it still
+  # An invitation link made for an admin. The link carries a signed token naming the invitation; whether it still
   # works is read from the record, so a caller can tell an expired, used or ended link from an unknown one.
   class Invitation < ApplicationRecord
     LIFETIME = 2.hours
