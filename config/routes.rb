@@ -23,13 +23,15 @@ Rails.application.routes.draw do
     end
 
     resource :profile, only: %i[show edit update], shallow: true do
-      resources :credentials, only: %i[show new create update destroy]
+      resources :credentials, only: %i[show update destroy], module: :admin_users
     end
 
     resource :session, only: %i[new create destroy] do
       # Invitations are found by an opaque signed token: match up to the next slash, unlike the default constraint.
       # Naming the parameter token keeps it in apps' filter_parameters.
-      resources :invitations, only: %i[show update], param: :token, token: /[^\/]+/, module: :sessions
+      resources :invitations, only: %i[show update], param: :token, token: /[^\/]+/, module: :sessions do
+        resources :credentials, only: :create
+      end
     end
 
     resources :background_jobs, only: %i[index show], param: :active_job_id do

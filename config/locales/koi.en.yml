@@ -9,8 +9,8 @@ en:
       admin: "%e %B %Y"
   koi:
     auth:
+      account_ready: "Your account is ready."
       passkey_invalid: "Passkey sign in failed, please try again or contact another admin for help."
-      token_invalid: "Token invalid or consumed already"
       too_many_requests: "Try again later."
     labels:
       new: New

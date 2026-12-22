@@ -3,39 +3,40 @@
 module Admin
   module Sessions
     class InvitationsController < ApplicationController
+      include Koi::Controller::InvitationScoped
+      include Koi::Controller::HasWebauthn
       include Koi::Controller::RecordsAuthentication
 
-      before_action :set_invitation
-
-      attr_reader :admin_user, :invitation
+      before_action :check_authorization!, only: :update
 
       def show
-        render locals: { admin_user:, token: params[:token] }
+        if invitation&.usable?
+          return render(:authenticated, locals: { invitation: }) if admin_signed_in?
+
+          render locals: { invitation:, credential: admin_user.credentials.new }
+        else
+          render(:invalid, status: :not_found)
+        end
       end
 
       def update
-        return refuse unless invitation.consume
+        if invitation&.consume
+          create_admin_session!(admin_user)
 
-        create_admin_session!(admin_user)
-
-        if admin_user.credentials.any?
           redirect_to(admin_root_path, status: :see_other)
         else
-          redirect_to(new_admin_profile_credential_path, status: :see_other)
+          redirect_to(admin_session_invitation_path(invitation_token), status: :see_other)
         end
       end
 
       private
 
-      def set_invitation
-        @invitation = Admin::Invitation.find_by_token_for(:sign_in, params[:token])
-        @admin_user = invitation&.admin_user
-
-        refuse unless invitation&.usable?
-      end
-
-      def refuse
-        redirect_to(new_admin_session_path, status: :see_other, alert: I18n.t("koi.auth.token_invalid"))
+      def check_authorization!
+        if Koi::Current.device_authorization
+          head(:forbidden)
+        elsif admin_signed_in?
+          redirect_to(admin_session_invitation_path(invitation_token), status: :see_other)
+        end
       end
     end
   end

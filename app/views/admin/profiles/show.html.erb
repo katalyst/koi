@@ -17,24 +17,15 @@
   <% row.boolean :passkey %>
 <% end %>
 
-<div class="repel">
-  <h3>Passkeys</h3>
-
-  <%= form_with(model: Admin::Credential.new,
-                url:   admin_profile_credentials_path,
-                data:  {
-                  controller:                          "webauthn-registration",
-                  action:                              "submit->webauthn-registration#submit",
-                  webauthn_registration_options_value:,
-                }) do |form| %>
-    <%= form.hidden_field :response, data: { webauthn_registration_target: "response" } %>
-    <%= form.button("Add passkey", type: :submit, class: "button") %>
-  <% end %>
-</div>
+<h3>Passkeys</h3>
 
 <%= render("admin/credentials/credentials", admin_user:) %>
 
 <h3>Invitation links</h3>
+
+<% if admin_user.can_sign_in? %>
+  <%= button_to "Add a passkey on another device", admin_admin_user_invitations_path(admin_user), class: "button", form: { id: "invite" } %>
+<% end %>
 
 <%= render("admin/invitations/invitations", admin_user:) %>
 

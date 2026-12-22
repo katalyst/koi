@@ -28,4 +28,18 @@
       color: var(--color-mid);
     }
   }
+
+  form {
+    --flow-space: var(--space-l);
+  }
+
+  form > * + * {
+    --flow-space: var(--space-s);
+  }
+
+  /** space set for invitation form decision */
+  hr:has(+ form) {
+    --flow-space: var(--space-l);
+    margin-bottom: calc(-1 * var(--space-s));
+  }
 }

@@ -1,0 +1,15 @@
+<%# locals: () %>
+
+<% site_name = Koi.config.site_name || URI.parse(root_url).host %>
+
+<%= content_for(:roadblock) do %>
+  <header>
+    <icon aria-hidden="true" class="icon" data-icon="koi">&nbsp;</icon>
+    <h1>Koi</h1>
+    <h2><%= site_name %></h2>
+  </header>
+
+  <h3>This invitation link doesn’t work</h3>
+  <p>It may be out of date, or it may not have been copied in full.</p>
+  <p>Ask an admin of <%= site_name %> to send you a new one.</p>
+<% end %>

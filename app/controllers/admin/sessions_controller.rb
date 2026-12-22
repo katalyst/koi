@@ -24,17 +24,17 @@ module Admin
     def new
       @admin_user = Admin::User.new
 
-      if (message = flash.alert)
-        admin_user.errors.add(:base, message)
-      end
-
       respond_to do |format|
         format.html { render locals: { admin_user: } }
       end
     end
 
     def create
-      if (@admin_user = webauthn_authenticate!(session_params[:response]))
+      credential = Admin::Credential.authenticate(challenge: session.delete(:authentication_challenge),
+                                                  response:  session_params[:response])
+
+      # An archived admin's passkey has no admin
+      if (@admin_user = credential&.admin)
         create_admin_session!(admin_user)
 
         redirect_to(url_from(params[:redirect].presence) || admin_dashboard_path, status: :see_other)

@@ -48,6 +48,17 @@ module Admin
       expires_at <= Time.current
     end
 
+    # Saves a new passkey and marks the invitation used, if it still works. A rejected passkey leaves it unused.
+    #
+    # @param credential [Admin::Credential] a new passkey for the invited admin
+    # @return [Boolean] whether the passkey was saved
+    # @see Admin::Credential#register
+    def register(credential, challenge:, response:)
+      with_lock do
+        usable? && credential.register(challenge:, response:) && update!(consumed_at: Time.current)
+      end
+    end
+
     # Marks the invitation used, if it still works.
     #
     # @return [Boolean] whether the invitation was marked used
