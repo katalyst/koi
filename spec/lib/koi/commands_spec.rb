@@ -41,7 +41,7 @@ RSpec.describe Koi::Commands do
   end
 
   def invitation_from(output)
-    token = output[%r{Sign-in link: \S*/admin/session/invitations/(\S+)$}, 1]
+    token = output[%r{Invitation link: \S*/admin/session/invitations/(\S+)$}, 1]
     Admin::Invitation.find_by_token_for(:sign_in, token)
   end
 
@@ -67,7 +67,7 @@ RSpec.describe Koi::Commands do
   end
 
   describe "admin create" do
-    it "creates the admin and prints their first sign-in link", :aggregate_failures do
+    it "creates the admin and prints their first invitation link", :aggregate_failures do
       freeze_time
 
       result = koi("admin", "create", "-n", "Grace Hopper", "-e", "grace@example.com")
@@ -139,7 +139,7 @@ RSpec.describe Koi::Commands do
     it "prints a path when the app has no default URL host" do
       admin
 
-      expect(koi("admin", "invite", "ada@example.com").out).to include("Sign-in link: /admin/session/invitations/")
+      expect(koi("admin", "invite", "ada@example.com").out).to include("Invitation link: /admin/session/invitations/")
     end
 
     it "prints a full URL when the app has a default URL host" do
@@ -147,7 +147,7 @@ RSpec.describe Koi::Commands do
 
       result = with_default_url_host { koi("admin", "invite", "ada@example.com") }
 
-      expect(result.out).to include("Sign-in link: http://www.example.com/admin/session/invitations/")
+      expect(result.out).to include("Invitation link: http://www.example.com/admin/session/invitations/")
     end
 
     it "refuses an email no admin has", :aggregate_failures do

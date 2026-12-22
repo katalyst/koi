@@ -10,12 +10,6 @@ RSpec.describe Admin::SessionsController do
       action
       expect(response).to have_http_status(:success)
     end
-
-    it "shows flash alerts as errors" do
-      get admin_session_invitation_path("invalid")
-      follow_redirect!
-      expect(response.body).to include("Token invalid or consumed already")
-    end
   end
 
   describe "POST /admin/sessions" do

@@ -14,9 +14,9 @@ module Koi
         true
       end
 
-      desc "create", "Create an admin and print their first sign-in link"
+      desc "create", "Create an admin and print their first invitation link"
       long_desc <<~DESC
-        Creates an admin and prints a sign-in link for them. In development, with neither option,
+        Creates an admin and prints an invitation link for them. In development, with neither option,
         the admin is you: your login name at katalyst.com.au, with your account's full name.
       DESC
       option :name, type: :string, aliases: :n, desc: "Admin's name"
@@ -41,7 +41,7 @@ module Koi
         print_link(admin_user.invitations.create!)
       end
 
-      desc "invite EMAIL", "Print a sign-in link for an active admin"
+      desc "invite EMAIL", "Print an invitation link for an active admin"
       def invite(email)
         Rails.application.require_environment!
 
@@ -68,7 +68,7 @@ module Koi
 
       no_commands do
         def print_link(invitation)
-          say "Sign-in link: #{link_for(invitation.generate_token_for(:sign_in))}"
+          say "Invitation link: #{link_for(invitation.generate_token_for(:sign_in))}"
           say "Works once, until #{invitation.expires_at.to_fs(:short)}"
         end
 
@@ -81,7 +81,7 @@ module Koi
       end
     end
 
-    desc "admin COMMAND", "Create admins and make sign-in links for them"
+    desc "admin COMMAND", "Create admins and make invitation links for them"
     subcommand "admin", Admin
   end
 end

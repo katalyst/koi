@@ -7,6 +7,10 @@
     <h2><%= Koi.config.site_name || URI.parse(root_url).host %></h2>
   </header>
 
+  <% if flash.notice %>
+    <p role="status"><%= flash.notice %></p>
+  <% end %>
+
   <%= form_with(
         model: admin_user,
         scope: :admin,

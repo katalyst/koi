@@ -89,4 +89,23 @@
     --button-border-color: transparent;
     --button-color: currentColor;
   }
+
+  &[data-link-button] {
+    --button-bg: transparent;
+    --button-border-color: transparent;
+    --button-hover-bg: transparent;
+    --button-color: var(--link-color);
+    --button-hover-color: var(--link-color);
+    --button-padding: 0;
+    --button-font-weight: var(--font-regular);
+    --button-gap: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-skip-ink: auto;
+    text-underline-offset: 0.1lh;
+
+    &:hover {
+      text-underline-offset: 0.2lh;
+    }
+  }
 }

@@ -1,16 +1,43 @@
-<%# locals: (admin_user:, token:) %>
+<%# locals: (invitation:, credential:) %>
+
+<% token = invitation.generate_token_for(:sign_in) %>
+<% site_name = Koi.config.site_name || URI.parse(root_url).host %>
 
 <%= content_for(:roadblock) do %>
   <header>
     <icon aria-hidden="true" class="icon" data-icon="koi">&nbsp;</icon>
     <h1>Koi</h1>
-    <h2><%= Koi.config.site_name || URI.parse(root_url).host %></h2>
+    <h2><%= site_name %></h2>
   </header>
 
-  <p>Welcome, <%= admin_user %>.</p>
-  <p>Please sign in to continue.</p>
+  <%= form_with(model: credential,
+                url:   admin_session_invitation_credentials_path(token),
+                class: "flow",
+                data:  {
+                  controller:                          "webauthn-registration",
+                  action:                              "submit->webauthn-registration#submit",
+                  webauthn_registration_options_value: webauthn_registration_options_value(credential),
+                }) do |form| %>
+    <h3>Welcome, <%= invitation.admin_user %></h3>
 
-  <%= form_with(url: admin_session_invitation_path(token), method: :patch) do |form| %>
-    <%= form.button("Sign in", type: :submit, class: "button") %>
+    <% if invitation.created_by && invitation.created_by != invitation.admin_user %>
+      <p><%= invitation.created_by %> invited you to sign in to <%= site_name %>.</p>
+    <% end %>
+
+    <%= form.hidden_field :response, data: { webauthn_registration_target: "response" } %>
+    <%= form.button(type: :submit, class: "button") do %>
+      <icon aria-hidden="true" class="icon" data-icon="fingerprint">&nbsp;</icon>
+      Create a passkey
+    <% end %>
+
+    <p><%= link_to("What is a passkey?", "https://fidoalliance.org/passkeys/", target: "_blank", rel: "noopener") %></p>
+    <p class="govuk-hint">This invitation expires at <%= l(invitation.expires_at, format: "%-l:%M%P") %>.</p>
+  <% end %>
+
+  <hr>
+
+  <%= form_with(url: admin_session_invitation_path(token), method: :patch, class: "flow") do |form| %>
+    <%= form.button("Sign in without creating a passkey", type: :submit, class: "button", data: { link_button: "" }) %>
+    <p class="govuk-hint">To sign in again later, you’ll need a new invitation.</p>
   <% end %>
 <% end %>

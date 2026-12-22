@@ -102,25 +102,6 @@ RSpec.describe Admin::Invitation do
       expect(invitation(:consumed, :expired)).to have_attributes(status: :consumed)
     end
 
-    it "is ended when the admin signs in another way" do
-      made = invitation
-
-      travel 1.minute
-      sign_in(made.admin_user)
-
-      expect(made.reload).to have_attributes(status: :ended, usable?: false)
-    end
-
-    it "is ended rather than expired when the admin signed in another way before it expired" do
-      made = invitation
-
-      travel 1.minute
-      sign_in(made.admin_user)
-      travel 2.hours
-
-      expect(made.reload).to have_attributes(status: :ended)
-    end
-
     it "is not usable when its admin can't sign in" do
       made = invitation
       made.admin_user.archive!
@@ -128,12 +109,13 @@ RSpec.describe Admin::Invitation do
       expect(made.reload).not_to be_usable
     end
 
-    it "stays usable when the admin signed in before it was made" do
-      admin = create(:admin)
-      sign_in(admin)
-      travel 1.minute
+    it "stays usable when the admin signs in another way" do
+      made = invitation
 
-      expect(invitation(admin_user: admin)).to have_attributes(status: :usable)
+      travel 1.minute
+      sign_in(made.admin_user)
+
+      expect(made.reload).to have_attributes(status: :usable, usable?: true)
     end
   end
 
@@ -180,14 +162,6 @@ RSpec.describe Admin::Invitation do
         expect(made.consume).to be(false)
         expect(made.reload.consumed_at).to be_nil
       end
-    end
-
-    it "refuses an invitation ended by another sign-in" do
-      made = invitation
-      travel 1.minute
-      sign_in(made.admin_user)
-
-      expect(made.consume).to be(false)
     end
   end
 

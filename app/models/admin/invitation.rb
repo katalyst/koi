@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Admin
-  # A sign-in link made for an admin. The link carries a signed token naming the invitation; whether it still
-  # works is read from the record, so a caller can tell an expired, used or ended link from an unknown one.
+  # An invitation link made for an admin. The link carries a signed token naming the invitation; whether it still
+  # works is read from the record, so a caller can tell an expired or used link from an unknown one.
   class Invitation < ApplicationRecord
     LIFETIME = 2.hours
 
@@ -25,12 +25,10 @@ module Admin
 
     validates :expires_at, presence: true
 
-    # @return [:usable, :consumed, :ended, :expired]
+    # @return [:usable, :consumed, :expired]
     def status
       if consumed?
         :consumed
-      elsif ended?
-        :ended
       elsif expired?
         :expired
       else
@@ -46,15 +44,19 @@ module Admin
       consumed_at.present?
     end
 
-    # The admin has signed in some other way since the invitation was made.
-    def ended?
-      last_sign_in_at = admin_user.last_sign_in_at
-
-      last_sign_in_at.present? && last_sign_in_at > created_at
-    end
-
     def expired?
       expires_at <= Time.current
+    end
+
+    # Saves a new passkey and marks the invitation used, if it still works. A rejected passkey leaves it unused.
+    #
+    # @param credential [Admin::Credential] a new passkey for the invited admin
+    # @return [Boolean] whether the passkey was saved
+    # @see Admin::Credential#register
+    def register(credential, challenge:, response:)
+      with_lock do
+        usable? && credential.register(challenge:, response:) && update!(consumed_at: Time.current)
+      end
     end
 
     # Marks the invitation used, if it still works.

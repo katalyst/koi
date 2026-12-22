@@ -16,7 +16,7 @@ This guide explains how to use Koi to build consistent administration areas in c
 Koi is a Rails engine that installs a fully-featured admin shell. It gives you:
 
 - Opinionated layouts, navigation, and styling, wired for Turbo, Stimulus, and GOV.UK form components.
-- Authentication flows (passkeys and sign-in links) using the built-in `Admin::User` model.
+- Authentication flows (passkeys and invitation links) using the built-in `Admin::User` model.
 - Shared administrative tooling such as menu management, cache clearing, URL rewrites, and `.well-known` document publishing.
 - Helpers, Stimulus controllers, and view components that streamline CRUD screens built on `Katalyst::Tables` and `Katalyst::Content`.
 - Generators to scaffold models, controllers, views, and navigation entries that match the engine’s conventions.
@@ -107,7 +107,7 @@ Koi::Menu.quick_links = {
 
 ## Authentication and Security
 
-Koi authenticates `Admin::User` with passkeys, plus sign-in links for invitations and recovery. For provisioning steps, invitation flows, and `bin/koi`, see [`user-management.md`](./user-management.md).
+Koi authenticates `Admin::User` with passkeys, plus invitation links for inviting admins and for recovery. For provisioning steps, invitation flows, and `bin/koi`, see [`user-management.md`](./user-management.md).
 
 - `Admin::SessionsController` verifies the passkey assertion and starts the admin session.
 - `Koi::Middleware::AdminAuthentication` guards all `/admin/**` routes, while `Koi::Controller::RecordsAuthentication` records sign-in metadata.

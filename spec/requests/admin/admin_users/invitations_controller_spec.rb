@@ -45,7 +45,7 @@ RSpec.describe Admin::AdminUsers::InvitationsController do
       expect(Admin::Invitation.count).to eq(0)
     end
 
-    it "replaces the admin's list of sign-in links with one that includes the new link" do
+    it "replaces the admin's list of invitation links with one that includes the new link" do
       recipient = create(:admin)
 
       post admin_admin_user_invitations_path(recipient), as: :turbo_stream
@@ -69,7 +69,7 @@ RSpec.describe Admin::AdminUsers::InvitationsController do
         expect(response).to have_http_status(:forbidden)
       end
 
-      it "does not render a sign-in link" do
+      it "does not render an invitation link" do
         post(admin_admin_user_invitations_path(admin), headers:, as: :turbo_stream)
 
         expect(response.body).not_to include("/admin/session/invitations/")
