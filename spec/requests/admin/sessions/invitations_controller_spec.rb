@@ -3,18 +3,12 @@
 require "rails_helper"
 
 RSpec.describe Admin::Sessions::InvitationsController do
-  include ActiveSupport::Testing::TimeHelpers
-
   def invitation(*traits, admin_user: create(:admin), **attributes)
     create(:admin_invitation, *traits, admin_user:, **attributes)
   end
 
   def token(invitation = self.invitation)
     invitation.generate_token_for(:sign_in)
-  end
-
-  def sign_in(admin)
-    admin.sessions.create!(ip_address: "127.0.0.1", user_agent: "RSpec")
   end
 
   def expect_refused
@@ -57,15 +51,6 @@ RSpec.describe Admin::Sessions::InvitationsController do
 
     it "refuses a used invitation" do
       action(token(invitation(:consumed)))
-
-      expect_refused
-    end
-
-    it "refuses an invitation the admin has signed in since" do
-      made = invitation
-      travel_to(1.second.from_now) { sign_in(made.admin_user) }
-
-      action(token(made))
 
       expect_refused
     end
@@ -159,15 +144,6 @@ RSpec.describe Admin::Sessions::InvitationsController do
 
     it "refuses a used invitation" do
       made = invitation(:consumed)
-
-      expect { action(token(made)) }.not_to(change { made.admin_user.sessions.count })
-
-      expect_refused
-    end
-
-    it "refuses an invitation the admin has signed in since" do
-      made = invitation
-      travel_to(1.second.from_now) { sign_in(made.admin_user) }
 
       expect { action(token(made)) }.not_to(change { made.admin_user.sessions.count })
 

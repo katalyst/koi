@@ -58,13 +58,4 @@ RSpec.describe "admin/invitations/_invitations" do
 
     expect(rows.first).to have_css("td", text: "Expired")
   end
-
-  it "says an invitation link ended when the admin signed in another way" do
-    create(:admin_invitation, admin_user:, created_at: 1.hour.ago)
-    admin_user.update!(last_sign_in_at: 1.minute.ago)
-
-    render_invitations
-
-    expect(rows.first).to have_css("td", text: "Ended: signed in another way")
-  end
 end

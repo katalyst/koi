@@ -23,7 +23,6 @@ An invitation link signs in as one admin without a passkey. Each link is an `Adm
 
 - **Lasts 2 hours** from when it was made (`Admin::Invitation::LIFETIME`).
 - **Works once.** Signing in with it marks the invitation used.
-- **Ends when the admin signs in another way**, for example with a passkey, after the link was made.
 - **Doesn't work for archived admins.**
 - **Is kept 30 days.** `Koi::HousekeepingJob` deletes older records, so the admin user page and profile list only the last 30 days of links.
 
